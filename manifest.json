@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "target_max_players": 8,
   "components": [
     {
@@ -77,6 +77,16 @@
       "files": [
         "l4d2_unique_survivors.smx"
       ]
+    },
+    {
+      "name": "survivor_chat_select",
+      "version": "1.6.1.1",
+      "description": "Survivor Chat Select (!csm) - permite escolher qualquer um dos 8 personagens (L4D1 + L4D2) pelo chat dentro da partida",
+      "url": "https://raw.githubusercontent.com/dvander/sourcepawn-corpus/0eeaf4d25379c30b387f7756461565eaaa56f5b5/forums/m/a/r/Marttt/survivor_chat_select_2738850.sp",
+      "sha256": "553BFADEE939F6B2C8A234AD21F136F521BEBDA892427A76948C79B9BB09858A",
+      "archive_type": "sp",
+      "extract_mode": "compile_sp_to_sourcemod_plugins",
+      "output_name": "survivor_chat_select.smx"
     }
   ]
 }

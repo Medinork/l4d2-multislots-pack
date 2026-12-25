@@ -155,10 +155,11 @@ foreach ($comp in $manifest.components) {
         throw "SHA-256 ausente ou invalido no manifest.json para '$($comp.name)'. Abortando por seguranca (ADR D-014)."
     }
 
-    $zipFile = Join-Path $DownloadsDir "$($comp.name).zip"
+    $ext = if ($comp.archive_type) { $comp.archive_type } else { "zip" }
+    $downloadFile = Join-Path $DownloadsDir "$($comp.name).$ext"
     $needsDownload = $true
-    if (Test-Path $zipFile) {
-        $existingHash = (Get-FileHash -Path $zipFile -Algorithm SHA256).Hash
+    if (Test-Path $downloadFile) {
+        $existingHash = (Get-FileHash -Path $downloadFile -Algorithm SHA256).Hash
         if ($existingHash -eq $comp.sha256.ToUpper()) {
             Write-Host "   [OK] Cache local ja validado por SHA-256." -ForegroundColor Green
             $needsDownload = $false
@@ -166,10 +167,10 @@ foreach ($comp in $manifest.components) {
     }
 
     if ($needsDownload) {
-        Invoke-WebRequest -Uri $comp.url -OutFile $zipFile -UseBasicParsing
-        $hash = (Get-FileHash -Path $zipFile -Algorithm SHA256).Hash
+        Invoke-WebRequest -Uri $comp.url -OutFile $downloadFile -UseBasicParsing
+        $hash = (Get-FileHash -Path $downloadFile -Algorithm SHA256).Hash
         if ($hash -ne $comp.sha256.ToUpper()) {
-            Remove-Item -Path $zipFile -Force -ErrorAction SilentlyContinue
+            Remove-Item -Path $downloadFile -Force -ErrorAction SilentlyContinue
             throw "Falha de integridade SHA-256 em $($comp.name)! Esperado: $($comp.sha256) | Obtido: $hash"
         }
         Write-Host "   [OK] SHA-256 validado: $hash" -ForegroundColor Green
@@ -178,19 +179,37 @@ foreach ($comp in $manifest.components) {
     $mode = if ($comp.extract_mode) { $comp.extract_mode } else { "root" }
     switch ($mode) {
         "root" {
-            Expand-Archive -Path $zipFile -DestinationPath $StagingDir -Force
+            Expand-Archive -Path $downloadFile -DestinationPath $StagingDir -Force
         }
         "files_to_addons" {
             $addonsDir = Join-Path $StagingDir "addons"
-            Expand-ZipSelectedEntries -ZipPath $zipFile -DestinationDir $addonsDir -FileNames $comp.files
+            Expand-ZipSelectedEntries -ZipPath $downloadFile -DestinationDir $addonsDir -FileNames $comp.files
         }
         "files_to_sourcemod_plugins" {
             $smPluginsDir = Join-Path $StagingDir "addons\sourcemod\plugins"
-            Expand-ZipSelectedEntries -ZipPath $zipFile -DestinationDir $smPluginsDir -FileNames $comp.files
+            Expand-ZipSelectedEntries -ZipPath $downloadFile -DestinationDir $smPluginsDir -FileNames $comp.files
         }
         "subpaths_to_sourcemod" {
             $smDir = Join-Path $StagingDir "addons\sourcemod"
-            Expand-ZipSubpathsToSourceMod -ZipPath $zipFile -SourceModDir $smDir -Subpaths $comp.subpaths
+            Expand-ZipSubpathsToSourceMod -ZipPath $downloadFile -SourceModDir $smDir -Subpaths $comp.subpaths
+        }
+        "compile_sp_to_sourcemod_plugins" {
+            $scriptingDir = Join-Path $StagingDir "addons\sourcemod\scripting"
+            $includeDir = Join-Path $scriptingDir "include"
+            $smPluginsDir = Join-Path $StagingDir "addons\sourcemod\plugins"
+            $spcomp = Join-Path $scriptingDir "spcomp.exe"
+            if (-not (Test-Path $spcomp)) { $spcomp = Join-Path $scriptingDir "spcomp64.exe" }
+            if (-not (Test-Path $spcomp)) {
+                throw "Compilador SourcePawn (spcomp.exe) nao encontrado em $scriptingDir. Verifique se sourcemod vem antes no manifest.json."
+            }
+            $outName = if ($comp.output_name) { $comp.output_name } else { "$($comp.name).smx" }
+            $outPath = Join-Path $smPluginsDir $outName
+            Write-Host "   -> Compilando $($comp.name).sp com spcomp..." -ForegroundColor Cyan
+            $compileOut = & $spcomp $downloadFile "-i$includeDir" "-o$outPath" 2>&1
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $outPath)) {
+                throw "Falha ao compilar $($comp.name).sp:`n$($compileOut -join "`n")"
+            }
+            Write-Host "   [OK] Compilado com sucesso: $outName" -ForegroundColor Green
         }
         default {
             throw "Modo de extracao desconhecido '$mode' para $($comp.name)."
@@ -208,6 +227,7 @@ Copy-Item (Join-Path $RootDir "configs\listenserver.cfg") -Destination (Join-Pat
 Copy-Item (Join-Path $RootDir "configs\sourcemod.cfg") -Destination (Join-Path $smCfgTarget "sourcemod.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4dmultislots.cfg") -Destination (Join-Path $smCfgTarget "l4dmultislots.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4d2_unique_survivors.cfg") -Destination (Join-Path $smCfgTarget "l4d2_unique_survivors.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4dscs.cfg") -Destination (Join-Path $smCfgTarget "l4dscs.cfg") -Force
 
 # 5. Validar presenca dos artefatos essenciais no staging
 $requiredFiles = @(
@@ -227,10 +247,12 @@ $requiredFiles = @(
     "addons\sourcemod\gamedata\l4d2_vocalizebasedmodel.txt",
     "addons\sourcemod\plugins\l4d2_trigger_flow_fix.smx",
     "addons\sourcemod\plugins\l4d2_unique_survivors.smx",
+    "addons\sourcemod\plugins\survivor_chat_select.smx",
     "cfg\listenserver.cfg",
     "cfg\sourcemod\sourcemod.cfg",
     "cfg\sourcemod\l4dmultislots.cfg",
-    "cfg\sourcemod\l4d2_unique_survivors.cfg"
+    "cfg\sourcemod\l4d2_unique_survivors.cfg",
+    "cfg\sourcemod\l4dscs.cfg"
 )
 
 foreach ($rel in $requiredFiles) {
