@@ -1,0 +1,67 @@
+{
+  "project": "l4d2-multislots-pack",
+  "version": "1.0.0",
+  "target_max_players": 8,
+  "components": [
+    {
+      "name": "metamod",
+      "version": "1.12.0-git1231",
+      "description": "Metamod:Source 1.12 stable (Windows) para servidor local de L4D2",
+      "url": "https://mms.alliedmods.net/mmsdrop/1.12/mmsource-1.12.0-git1231-windows.zip",
+      "sha256": "9EA0DF1022E49AF680A0ABFD037F91FFC331F6BDA113E161D2C460E3A76FCE32",
+      "archive_type": "zip",
+      "extract_mode": "root"
+    },
+    {
+      "name": "sourcemod",
+      "version": "1.12.0-git7265",
+      "description": "SourceMod 1.12 stable (Windows, inclui DHooks nativo)",
+      "url": "https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7265-windows.zip",
+      "sha256": "63DBF5DA2557C10B3986791FD29E5B95E9282777837769EF29378BB0E1FC7784",
+      "archive_type": "zip",
+      "extract_mode": "root"
+    },
+    {
+      "name": "l4dtoolz",
+      "version": "2.5.1",
+      "description": "L4DToolZ (lakwsh) para destravar limite de jogadores humanos (sv_maxplayers / sv_force_unreserved)",
+      "url": "https://github.com/lakwsh/l4dtoolz/releases/download/2.5.1/l4dtoolz-2.5.1-main.zip",
+      "sha256": "86C5461A69FD756B8C90D48553A7111A3D7814012AA0BD3C510AAE5591FB1049",
+      "archive_type": "zip",
+      "extract_mode": "files_to_addons",
+      "files": [
+        "l4dtoolz.dll",
+        "l4dtoolz.vdf"
+      ]
+    },
+    {
+      "name": "left4dhooks",
+      "version": "1.175",
+      "description": "Left 4 DHooks Direct (Silvers) - dependencia obrigatoria do MultiSlots (commit imutavel)",
+      "url": "https://github.com/SilvDev/Left4DHooks/archive/7672bdefc4e03a693ae7fdc06e470df41b4cc069.zip",
+      "sha256": "95521A4115ADF2B6D0F957439959DBA2D3D85EDEF1E3782ECF256C961F3E99F7",
+      "archive_type": "zip",
+      "extract_mode": "subpaths_to_sourcemod",
+      "subpaths": [
+        "Left4DHooks-7672bdefc4e03a693ae7fdc06e470df41b4cc069/sourcemod/data",
+        "Left4DHooks-7672bdefc4e03a693ae7fdc06e470df41b4cc069/sourcemod/gamedata",
+        "Left4DHooks-7672bdefc4e03a693ae7fdc06e470df41b4cc069/sourcemod/plugins"
+      ]
+    },
+    {
+      "name": "multislots",
+      "version": "2026_12_22_1314",
+      "description": "MultiSlots + l4d_CreateSurvivorBot (HarryPotter / fbef0102) pre-compilados para SM 1.12",
+      "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_22_1314/Harry-L4D1_2-Plugins-1.12.zip",
+      "sha256": "BF4079AD595D4DF25E3374E51225B69C2C7318F8C77AC437C8172F4FD1783B2E",
+      "archive_type": "zip",
+      "extract_mode": "subpaths_to_sourcemod",
+      "subpaths": [
+        "Harry-L4D1_2-Plugins-1.12/l4d_CreateSurvivorBot/gamedata",
+        "Harry-L4D1_2-Plugins-1.12/l4d_CreateSurvivorBot/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4dmultislots/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4dmultislots/translations"
+      ]
+    }
+  ]
+}

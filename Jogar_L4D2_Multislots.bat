@@ -1,0 +1,87 @@
+@echo off
+title L4D2 Multislots Launcher (8 Slots - Modo Seguro VAC)
+setlocal
+
+set "ROOT=%~dp0"
+set "STAGING=%ROOT%l4d2_multislots_staging"
+set "PATH_FILE=%ROOT%l4d2_path.txt"
+
+if not exist "%PATH_FILE%" (
+    echo [ERRO] Arquivo l4d2_path.txt nao encontrado.
+    echo Execute setup_l4d2_multislots.ps1 primeiro.
+    pause
+    exit /b 1
+)
+
+set /p L4D2_DIR=<"%PATH_FILE%"
+set "GAME_ROOT=%L4D2_DIR%\.."
+
+if /i "%~1"=="--clean-only" goto :CLEANUP
+
+if not exist "%STAGING%\addons" (
+    echo [ERRO] Pasta l4d2_multislots_staging\addons nao encontrada.
+    echo Execute setup_l4d2_multislots.ps1 primeiro.
+    pause
+    exit /b 1
+)
+
+if not exist "%GAME_ROOT%\left4dead2.exe" (
+    echo [ERRO] Executavel left4dead2.exe nao encontrado em "%GAME_ROOT%".
+    echo Verifique o caminho salvo em l4d2_path.txt ou rode setup_l4d2_multislots.ps1 novamente.
+    pause
+    exit /b 1
+)
+
+tasklist /FI "IMAGENAME eq left4dead2.exe" 2>nul | find /I "left4dead2.exe" >nul
+if not errorlevel 1 (
+    echo [ERRO] O Left 4 Dead 2 ja esta aberto. Feche o jogo antes de iniciar o launcher.
+    pause
+    exit /b 1
+)
+
+echo [1/3] Injetando mod Multislots em "%L4D2_DIR%"...
+xcopy /E /I /Y "%STAGING%\addons" "%L4D2_DIR%\addons" >nul
+if errorlevel 1 (
+    echo [ERRO] Falha ao copiar pasta addons para "%L4D2_DIR%".
+    pause
+    exit /b 1
+)
+xcopy /E /I /Y "%STAGING%\cfg" "%L4D2_DIR%\cfg" >nul
+if errorlevel 1 (
+    echo [ERRO] Falha ao copiar pasta cfg para "%L4D2_DIR%".
+    pause
+    exit /b 1
+)
+
+echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console...
+echo (Feche o jogo normalmente pelo menu para a limpeza automatica VAC funcionar!)
+start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console
+
+:CLEANUP
+echo [3/3] Removendo arquivos do mod para restaurar modo VAC limpo...
+if exist "%L4D2_DIR%\addons\metamod" rmdir /S /Q "%L4D2_DIR%\addons\metamod"
+if exist "%L4D2_DIR%\addons\sourcemod" rmdir /S /Q "%L4D2_DIR%\addons\sourcemod"
+if exist "%L4D2_DIR%\addons\l4dtoolz" rmdir /S /Q "%L4D2_DIR%\addons\l4dtoolz"
+if exist "%L4D2_DIR%\addons\metamod.vdf" del /F /Q "%L4D2_DIR%\addons\metamod.vdf"
+if exist "%L4D2_DIR%\addons\metamod_x64.vdf" del /F /Q "%L4D2_DIR%\addons\metamod_x64.vdf"
+if exist "%L4D2_DIR%\addons\l4dtoolz.dll" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.dll"
+if exist "%L4D2_DIR%\addons\l4dtoolz.vdf" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.vdf"
+if exist "%L4D2_DIR%\addons\l4dtoolz.so" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.so"
+if exist "%L4D2_DIR%\cfg\listenserver.cfg" del /F /Q "%L4D2_DIR%\cfg\listenserver.cfg"
+if exist "%L4D2_DIR%\cfg\sourcemod" rmdir /S /Q "%L4D2_DIR%\cfg\sourcemod"
+
+set "CLEAN_OK=1"
+if exist "%L4D2_DIR%\addons\metamod" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\addons\sourcemod" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\addons\l4dtoolz.dll" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\addons\l4dtoolz.vdf" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\addons\metamod.vdf" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\cfg\sourcemod" set "CLEAN_OK=0"
+
+if "%CLEAN_OK%"=="1" (
+    echo [OK] Limpeza concluida! Seu L4D2 esta 100%% limpo para servidores oficiais com VAC.
+) else (
+    echo [AVISO] Alguns arquivos do mod nao puderam ser removidos ^(jogo ainda aberto?^).
+    echo Feche o Left 4 Dead 2 completamente e rode: Jogar_L4D2_Multislots.bat --clean-only
+)
+pause

@@ -1,0 +1,239 @@
+#Requires -Version 5.1
+param(
+    [string]$L4D2Path = "",
+    [switch]$SkipL4D2Check,
+    [switch]$KeepDownloads
+)
+
+$ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+Write-Host "=== Setup L4D2 Multislots Plug & Play ===" -ForegroundColor Cyan
+
+$RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ManifestPath = Join-Path $RootDir "manifest.json"
+$StagingDir = Join-Path $RootDir "l4d2_multislots_staging"
+$DownloadsDir = Join-Path $RootDir "_downloads"
+
+function Find-L4D2Path {
+    $steamPaths = New-Object System.Collections.Generic.List[string]
+
+    $regSteam = (Get-ItemProperty -Path "HKCU:\Software\Valve\Steam" -ErrorAction SilentlyContinue).SteamPath
+    if ($regSteam) {
+        $steamPaths.Add(($regSteam -replace '/', '\'))
+    }
+
+    foreach ($p in @(
+        "${env:ProgramFiles(x86)}\Steam",
+        "$env:ProgramFiles\Steam",
+        "C:\Steam",
+        "D:\Steam",
+        "E:\Steam"
+    )) {
+        if ($p -and -not $steamPaths.Contains($p)) {
+            $steamPaths.Add($p)
+        }
+    }
+
+    foreach ($steam in $steamPaths) {
+        $direct = Join-Path $steam "steamapps\common\Left 4 Dead 2\left4dead2"
+        if (Test-Path $direct) { return $direct }
+
+        $vdf = Join-Path $steam "steamapps\libraryfolders.vdf"
+        if (Test-Path $vdf) {
+            $content = Get-Content $vdf -Raw
+            $matches = [regex]::Matches($content, '"path"\s+"([^"]+)"')
+            foreach ($m in $matches) {
+                $lib = $m.Groups[1].Value -replace '\\\\', '\'
+                $candidate = Join-Path $lib "steamapps\common\Left 4 Dead 2\left4dead2"
+                if (Test-Path $candidate) { return $candidate }
+            }
+        }
+    }
+    return $null
+}
+
+function Expand-ZipSelectedEntries {
+    param(
+        [string]$ZipPath,
+        [string]$DestinationDir,
+        [string[]]$FileNames
+    )
+    New-Item -ItemType Directory -Force -Path $DestinationDir | Out-Null
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        foreach ($entry in $zip.Entries) {
+            if ([string]::IsNullOrEmpty($entry.Name)) { continue }
+            if ($FileNames -contains $entry.Name) {
+                $targetPath = Join-Path $DestinationDir $entry.Name
+                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $targetPath, $true)
+            }
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
+}
+
+function Expand-ZipSubpathsToSourceMod {
+    param(
+        [string]$ZipPath,
+        [string]$SourceModDir,
+        [string[]]$Subpaths
+    )
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        foreach ($subpath in $Subpaths) {
+            $normPrefix = ($subpath.TrimEnd('/') + '/')
+            $leafFolder = ($subpath.TrimEnd('/') -split '/')[-1]
+            $matched = $false
+
+            foreach ($entry in $zip.Entries) {
+                if ($entry.FullName.StartsWith($normPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $matched = $true
+                    if ([string]::IsNullOrEmpty($entry.Name)) { continue }
+                    $relPath = $entry.FullName.Substring($normPrefix.Length) -replace '/', '\'
+                    $targetPath = Join-Path (Join-Path $SourceModDir $leafFolder) $relPath
+                    $parentDir = Split-Path -Parent $targetPath
+                    New-Item -ItemType Directory -Force -Path $parentDir | Out-Null
+                    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $targetPath, $true)
+                }
+            }
+
+            if (-not $matched) {
+                throw "Subcaminho esperado nao encontrado no arquivo ZIP: $subpath"
+            }
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
+}
+
+# 1. Localizar pasta do Left 4 Dead 2
+if (-not $SkipL4D2Check) {
+    $l4d2Dir = if ($L4D2Path) { $L4D2Path } else { Find-L4D2Path }
+    if (-not $l4d2Dir) {
+        $l4d2Dir = Read-Host "Pasta do L4D2 nao encontrada automaticamente. Cole o caminho da pasta 'left4dead2'"
+    }
+    $l4d2Dir = $l4d2Dir.Trim().Trim('"')
+    if (-not (Test-Path $l4d2Dir)) {
+        throw "Pasta invalida: $l4d2Dir"
+    }
+
+    $exeCheck = Join-Path (Split-Path -Parent $l4d2Dir) "left4dead2.exe"
+    if (-not (Test-Path $exeCheck)) {
+        Write-Warning "left4dead2.exe nao encontrado em $(Split-Path -Parent $l4d2Dir). Verifique se apontou para a subpasta 'left4dead2'."
+    }
+
+    Write-Host "[OK] Left 4 Dead 2 encontrado em: $l4d2Dir" -ForegroundColor Green
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText((Join-Path $RootDir "l4d2_path.txt"), $l4d2Dir, $utf8NoBom)
+}
+else {
+    Write-Host "[INFO] Modo -SkipL4D2Check ativo: montando apenas o staging para validacao." -ForegroundColor Yellow
+}
+
+# 2. Preparar staging limpo e pasta de downloads
+if (Test-Path $StagingDir) {
+    Remove-Item -Path $StagingDir -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $StagingDir | Out-Null
+New-Item -ItemType Directory -Force -Path $DownloadsDir | Out-Null
+
+# 3. Ler manifest, baixar e validar SHA-256 rigorosamente
+if (-not (Test-Path $ManifestPath)) {
+    throw "manifest.json nao encontrado em: $ManifestPath"
+}
+$manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
+
+foreach ($comp in $manifest.components) {
+    Write-Host "-> Processando $($comp.name) ($($comp.version))..." -ForegroundColor Yellow
+
+    if (-not $comp.sha256 -or $comp.sha256 -match 'PREENCHER' -or $comp.sha256.Length -ne 64) {
+        throw "SHA-256 ausente ou invalido no manifest.json para '$($comp.name)'. Abortando por seguranca (ADR D-014)."
+    }
+
+    $zipFile = Join-Path $DownloadsDir "$($comp.name).zip"
+    $needsDownload = $true
+    if (Test-Path $zipFile) {
+        $existingHash = (Get-FileHash -Path $zipFile -Algorithm SHA256).Hash
+        if ($existingHash -eq $comp.sha256.ToUpper()) {
+            Write-Host "   [OK] Cache local ja validado por SHA-256." -ForegroundColor Green
+            $needsDownload = $false
+        }
+    }
+
+    if ($needsDownload) {
+        Invoke-WebRequest -Uri $comp.url -OutFile $zipFile -UseBasicParsing
+        $hash = (Get-FileHash -Path $zipFile -Algorithm SHA256).Hash
+        if ($hash -ne $comp.sha256.ToUpper()) {
+            Remove-Item -Path $zipFile -Force -ErrorAction SilentlyContinue
+            throw "Falha de integridade SHA-256 em $($comp.name)! Esperado: $($comp.sha256) | Obtido: $hash"
+        }
+        Write-Host "   [OK] SHA-256 validado: $hash" -ForegroundColor Green
+    }
+
+    $mode = if ($comp.extract_mode) { $comp.extract_mode } else { "root" }
+    switch ($mode) {
+        "root" {
+            Expand-Archive -Path $zipFile -DestinationPath $StagingDir -Force
+        }
+        "files_to_addons" {
+            $addonsDir = Join-Path $StagingDir "addons"
+            Expand-ZipSelectedEntries -ZipPath $zipFile -DestinationDir $addonsDir -FileNames $comp.files
+        }
+        "subpaths_to_sourcemod" {
+            $smDir = Join-Path $StagingDir "addons\sourcemod"
+            Expand-ZipSubpathsToSourceMod -ZipPath $zipFile -SourceModDir $smDir -Subpaths $comp.subpaths
+        }
+        default {
+            throw "Modo de extracao desconhecido '$mode' para $($comp.name)."
+        }
+    }
+}
+
+# 4. Copiar configuracoes sanitizadas para o staging
+$cfgTarget = Join-Path $StagingDir "cfg"
+$smCfgTarget = Join-Path $StagingDir "cfg\sourcemod"
+New-Item -ItemType Directory -Force -Path $cfgTarget | Out-Null
+New-Item -ItemType Directory -Force -Path $smCfgTarget | Out-Null
+
+Copy-Item (Join-Path $RootDir "configs\listenserver.cfg") -Destination (Join-Path $cfgTarget "listenserver.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\sourcemod.cfg") -Destination (Join-Path $smCfgTarget "sourcemod.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4dmultislots.cfg") -Destination (Join-Path $smCfgTarget "l4dmultislots.cfg") -Force
+
+# 5. Validar presenca dos artefatos essenciais no staging
+$requiredFiles = @(
+    "addons\metamod.vdf",
+    "addons\metamod\bin\server.dll",
+    "addons\metamod\sourcemod.vdf",
+    "addons\l4dtoolz.dll",
+    "addons\l4dtoolz.vdf",
+    "addons\sourcemod\extensions\dhooks.ext.dll",
+    "addons\sourcemod\plugins\left4dhooks.smx",
+    "addons\sourcemod\gamedata\left4dhooks.l4d2.txt",
+    "addons\sourcemod\plugins\l4d_CreateSurvivorBot.smx",
+    "addons\sourcemod\gamedata\l4d_CreateSurvivorBot.txt",
+    "addons\sourcemod\plugins\l4dmultislots.smx",
+    "addons\sourcemod\translations\l4dmultislots.phrases.txt",
+    "cfg\listenserver.cfg",
+    "cfg\sourcemod\sourcemod.cfg",
+    "cfg\sourcemod\l4dmultislots.cfg"
+)
+
+foreach ($rel in $requiredFiles) {
+    $full = Join-Path $StagingDir $rel
+    if (-not (Test-Path $full)) {
+        throw "Arquivo obrigatorio ausente no staging apos extracao: $rel"
+    }
+}
+
+if (-not $KeepDownloads) {
+    Remove-Item -Path $DownloadsDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host "`n=== Setup concluido com sucesso! ===" -ForegroundColor Green
+Write-Host "Todos os 5 componentes oficiais foram verificados (SHA-256) e montados em: $StagingDir" -ForegroundColor Green
+Write-Host "Agora execute 'Jogar_L4D2_Multislots.bat' para iniciar o jogo em modo Host (8 slots, seguro para VAC)."

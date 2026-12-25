@@ -1,0 +1,21 @@
+# Binarios e pacotes baixados (nunca subir para o Git - ADR D-009/D-014)
+*.dll
+*.so
+*.smx
+*.sp
+*.exe
+*.zip
+*.tar.gz
+*.7z
+staging/
+l4d2_multislots_staging/
+_downloads/
+l4d2_path.txt
+
+# Segredos, configuracoes locais e logs
+.env
+*.log
+*webhook*
+*secret*
+rcon*.cfg
+admins_simple.ini
