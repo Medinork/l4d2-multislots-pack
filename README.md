@@ -14,7 +14,8 @@ Pacote automatizado para hospedar partidas cooperativas de **Left 4 Dead 2** com
 | **SourceMod** | `1.12.0-git7265` (Windows) | Framework de plugins (inclui `DHooks` nativo) |
 | **L4DToolZ (`lakwsh`)** | `2.5.1` | Destrava limite de jogadores humanos (`sv_maxplayers 8` / `sv_force_unreserved 1`) |
 | **Left 4 DHooks Direct** | `1.175` (commit pinado) | Hooks oficiais exigidos pelo MultiSlots |
-| **MultiSlots + CreateSurvivorBot** | `2026_12_22_1314` (SM 1.12) | Gera bots extras para o 5o–8o jogador, adiciona kits medicos extras e comando `!join` |
+| **MultiSlots + CreateSurvivorBot + Vocalize/Trigger Fix** | `2026_12_22_1314` (SM 1.12) | Gera bots extras (5o–8o jogador), kits medicos extras, `!join`, vozes reais por modelo L4D1/L4D2 e correcao de gatilhos de mapa |
+| **Unique Survivors (`forgotten893`)** | `1.1.0` (plugin `1.4.0`) | Distribui automaticamente os 8 personagens unicos (**L4D1 + L4D2**: Nick, Rochelle, Coach, Ellis, Bill, Zoey, Louis, Francis) sem skins duplicadas |
 
 ---
 
@@ -37,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\setup_l4d2_multislots.ps1
 
 O script vai:
 1. Detectar automaticamente sua instalacao do *Left 4 Dead 2* via Steam (`libraryfolders.vdf` / registro).
-2. Baixar os 5 pacotes oficiais do `manifest.json` e validar o hash **SHA-256** de cada um.
+2. Baixar os pacotes oficiais do `manifest.json` e validar o hash **SHA-256** de cada um.
 3. Montar a pasta isolada `l4d2_multislots_staging/` com todas as configuracoes sanitizadas (`configs/`).
 
 ### 4. Iniciar o jogo como Host (1 clique)
@@ -53,8 +54,9 @@ De duplo clique em **`Jogar_L4D2_Multislots.bat`**.
 Com a partida aberta como Servidor Local, digite no console para confirmar:
 - `plugin_print` -> deve listar `L4DToolZ` e `Metamod:Source` carregados.
 - `meta list` -> deve listar `SourceMod` rodando.
-- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot` e `l4dmultislots` ativos.
+- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot`, `l4dmultislots`, `[L4D2] Unique Survivors`, `l4d2_vocalizebasedmodel` e `l4d2_trigger_flow_fix` ativos.
 - `status` -> deve exibir limite de `8` jogadores.
+- *(Opcional)* `sm_uniquecheck` -> mostra o personagem e modelo atribuido a cada sobrevivente na partida.
 
 ---
 

@@ -184,6 +184,10 @@ foreach ($comp in $manifest.components) {
             $addonsDir = Join-Path $StagingDir "addons"
             Expand-ZipSelectedEntries -ZipPath $zipFile -DestinationDir $addonsDir -FileNames $comp.files
         }
+        "files_to_sourcemod_plugins" {
+            $smPluginsDir = Join-Path $StagingDir "addons\sourcemod\plugins"
+            Expand-ZipSelectedEntries -ZipPath $zipFile -DestinationDir $smPluginsDir -FileNames $comp.files
+        }
         "subpaths_to_sourcemod" {
             $smDir = Join-Path $StagingDir "addons\sourcemod"
             Expand-ZipSubpathsToSourceMod -ZipPath $zipFile -SourceModDir $smDir -Subpaths $comp.subpaths
@@ -203,6 +207,7 @@ New-Item -ItemType Directory -Force -Path $smCfgTarget | Out-Null
 Copy-Item (Join-Path $RootDir "configs\listenserver.cfg") -Destination (Join-Path $cfgTarget "listenserver.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\sourcemod.cfg") -Destination (Join-Path $smCfgTarget "sourcemod.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4dmultislots.cfg") -Destination (Join-Path $smCfgTarget "l4dmultislots.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4d2_unique_survivors.cfg") -Destination (Join-Path $smCfgTarget "l4d2_unique_survivors.cfg") -Force
 
 # 5. Validar presenca dos artefatos essenciais no staging
 $requiredFiles = @(
@@ -218,9 +223,14 @@ $requiredFiles = @(
     "addons\sourcemod\gamedata\l4d_CreateSurvivorBot.txt",
     "addons\sourcemod\plugins\l4dmultislots.smx",
     "addons\sourcemod\translations\l4dmultislots.phrases.txt",
+    "addons\sourcemod\plugins\l4d2_vocalizebasedmodel.smx",
+    "addons\sourcemod\gamedata\l4d2_vocalizebasedmodel.txt",
+    "addons\sourcemod\plugins\l4d2_trigger_flow_fix.smx",
+    "addons\sourcemod\plugins\l4d2_unique_survivors.smx",
     "cfg\listenserver.cfg",
     "cfg\sourcemod\sourcemod.cfg",
-    "cfg\sourcemod\l4dmultislots.cfg"
+    "cfg\sourcemod\l4dmultislots.cfg",
+    "cfg\sourcemod\l4d2_unique_survivors.cfg"
 )
 
 foreach ($rel in $requiredFiles) {
@@ -235,5 +245,5 @@ if (-not $KeepDownloads) {
 }
 
 Write-Host "`n=== Setup concluido com sucesso! ===" -ForegroundColor Green
-Write-Host "Todos os 5 componentes oficiais foram verificados (SHA-256) e montados em: $StagingDir" -ForegroundColor Green
+Write-Host "Todos os $($manifest.components.Count) pacotes oficiais foram verificados (SHA-256) e montados em: $StagingDir" -ForegroundColor Green
 Write-Host "Agora execute 'Jogar_L4D2_Multislots.bat' para iniciar o jogo em modo Host (8 slots, seguro para VAC)."

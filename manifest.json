@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "target_max_players": 8,
   "components": [
     {
@@ -51,7 +51,7 @@
     {
       "name": "multislots",
       "version": "2026_12_22_1314",
-      "description": "MultiSlots + l4d_CreateSurvivorBot (HarryPotter / fbef0102) pre-compilados para SM 1.12",
+      "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix (HarryPotter / fbef0102) pre-compilados para SM 1.12",
       "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_22_1314/Harry-L4D1_2-Plugins-1.12.zip",
       "sha256": "BF4079AD595D4DF25E3374E51225B69C2C7318F8C77AC437C8172F4FD1783B2E",
       "archive_type": "zip",
@@ -60,7 +60,22 @@
         "Harry-L4D1_2-Plugins-1.12/l4d_CreateSurvivorBot/gamedata",
         "Harry-L4D1_2-Plugins-1.12/l4d_CreateSurvivorBot/plugins",
         "Harry-L4D1_2-Plugins-1.12/l4dmultislots/plugins",
-        "Harry-L4D1_2-Plugins-1.12/l4dmultislots/translations"
+        "Harry-L4D1_2-Plugins-1.12/l4dmultislots/translations",
+        "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/gamedata",
+        "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4d2_trigger_flow_fix/plugins"
+      ]
+    },
+    {
+      "name": "unique_survivors",
+      "version": "1.1.0",
+      "description": "[L4D2] Unique Survivors (forgotten893) - distribui os 8 personagens unicos L4D1 + L4D2 sem skins duplicadas",
+      "url": "https://github.com/forgotten893/Left-4-Dead-2-5-Player-Coop/releases/download/v1.1.0/L4D2-5-Player-Coop-v1.1.0.zip",
+      "sha256": "53B9B60B54941F08CD44B5D041B1FED03052554E07F4D3564A169DF666493E4B",
+      "archive_type": "zip",
+      "extract_mode": "files_to_sourcemod_plugins",
+      "files": [
+        "l4d2_unique_survivors.smx"
       ]
     }
   ]
