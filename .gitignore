@@ -11,6 +11,7 @@ staging/
 l4d2_multislots_staging/
 _downloads/
 l4d2_path.txt
+logs_sessao/
 
 # Segredos, configuracoes locais e logs
 .env

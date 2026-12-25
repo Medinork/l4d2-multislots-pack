@@ -53,12 +53,21 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console...
+echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console -condebug...
 echo (Feche o jogo normalmente pelo menu para a limpeza automatica VAC funcionar!)
-start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console
+start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console -condebug
 
 :CLEANUP
-echo [3/3] Removendo arquivos do mod para restaurar modo VAC limpo...
+echo [3/3] Salvando logs de erro da sessao e limpando arquivos do mod (VAC)...
+set "LOGS_OUT=%ROOT%logs_sessao"
+if not exist "%LOGS_OUT%" mkdir "%LOGS_OUT%"
+if exist "%L4D2_DIR%\addons\sourcemod\logs" (
+    xcopy /E /I /Y "%L4D2_DIR%\addons\sourcemod\logs" "%LOGS_OUT%\sourcemod_logs" >nul 2>&1
+)
+if exist "%L4D2_DIR%\console.log" (
+    copy /Y "%L4D2_DIR%\console.log" "%LOGS_OUT%\console.log" >nul 2>&1
+    del /F /Q "%L4D2_DIR%\console.log" >nul 2>&1
+)
 if exist "%L4D2_DIR%\addons\metamod" rmdir /S /Q "%L4D2_DIR%\addons\metamod"
 if exist "%L4D2_DIR%\addons\sourcemod" rmdir /S /Q "%L4D2_DIR%\addons\sourcemod"
 if exist "%L4D2_DIR%\addons\l4dtoolz" rmdir /S /Q "%L4D2_DIR%\addons\l4dtoolz"

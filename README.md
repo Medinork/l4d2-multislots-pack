@@ -65,7 +65,7 @@ Com a partida aberta como Servidor Local, digite no console para confirmar:
 
 ## Limpeza Automatica VAC e Recuperacao Pos-Crash
 
-Ao fechar o *Left 4 Dead 2* normalmente pelo menu, o `Jogar_L4D2_Multislots.bat` remove automaticamente todos os arquivos injetados (`metamod`, `sourcemod`, `l4dtoolz.dll`, `l4dtoolz.vdf`, `metamod.vdf`, `cfg/listenserver.cfg` e `cfg/sourcemod`) e confirma:
+Ao fechar o *Left 4 Dead 2* normalmente pelo menu, o `Jogar_L4D2_Multislots.bat` primeiro faz backup automatico dos logs de erro do SourceMod e do console em `logs_sessao/` (ignorado pelo Git) e em seguida remove todos os arquivos injetados (`metamod`, `sourcemod`, `l4dtoolz.dll`, `l4dtoolz.vdf`, `metamod.vdf`, `cfg/listenserver.cfg`, `cfg/sourcemod` e `console.log`), confirmando:
 
 ```text
 [OK] Limpeza concluida! Seu L4D2 esta 100% limpo para servidores oficiais com VAC.
