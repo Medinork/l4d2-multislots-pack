@@ -17,6 +17,7 @@ Pacote automatizado para hospedar partidas cooperativas de **Left 4 Dead 2** com
 | **MultiSlots + CreateSurvivorBot + Vocalize/Trigger Fix** | `2026_12_22_1314` (SM 1.12) | Gera bots extras (5o–8o jogador), kits medicos extras, `!join`, vozes reais por modelo L4D1/L4D2 e correcao de gatilhos de mapa |
 | **Unique Survivors (`forgotten893`)** | `1.1.0` (plugin `1.4.0`) | Distribui automaticamente os 8 personagens unicos (**L4D1 + L4D2**: Nick, Rochelle, Coach, Ellis, Bill, Zoey, Louis, Francis) sem skins duplicadas |
 | **Survivor Chat Select (`!csm`)** | `1.6.1.1` (compilado via SM 1.12) | Menu no chat dentro da partida (`!csm`, `!bill`, `!zoey`, `!nick`, etc.) para qualquer jogador escolher entre os 8 sobreviventes |
+| **Survivor AFK Fix + DeadBot Fix** | `1.0.4` (Lux) + `fbef0102` | Corrige o bug de ficar preso em espectador ao ficar ausente (AFK/Idle) em partidas de 5–8 jogadores |
 
 ---
 
@@ -56,7 +57,7 @@ De duplo clique em **`Jogar_L4D2_Multislots.bat`**.
 Com a partida aberta como Servidor Local, digite no console para confirmar:
 - `plugin_print` -> deve listar `L4DToolZ` e `Metamod:Source` carregados.
 - `meta list` -> deve listar `SourceMod` rodando.
-- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot`, `l4dmultislots`, `[L4D2] Unique Survivors`, `Survivor Chat Select`, `l4d2_vocalizebasedmodel` e `l4d2_trigger_flow_fix` ativos.
+- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot`, `l4dmultislots`, `[L4D2] Unique Survivors`, `Survivor Chat Select`, `[L4D2]Survivor_AFK_Fix`, `l4dafkfix_deadbot`, `l4d2_vocalizebasedmodel` e `l4d2_trigger_flow_fix` ativos.
 - `status` -> deve exibir limite de `8` jogadores.
 - *(Opcional)* `sm_uniquecheck` -> mostra o personagem e modelo atribuido a cada sobrevivente na partida.
 

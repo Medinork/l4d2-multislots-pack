@@ -193,6 +193,12 @@ foreach ($comp in $manifest.components) {
             $smDir = Join-Path $StagingDir "addons\sourcemod"
             Expand-ZipSubpathsToSourceMod -ZipPath $downloadFile -SourceModDir $smDir -Subpaths $comp.subpaths
         }
+        "copy_file_to_sourcemod_gamedata" {
+            $gdDir = Join-Path $StagingDir "addons\sourcemod\gamedata"
+            New-Item -ItemType Directory -Force -Path $gdDir | Out-Null
+            $outName = if ($comp.output_name) { $comp.output_name } else { "$($comp.name).txt" }
+            Copy-Item -Path $downloadFile -Destination (Join-Path $gdDir $outName) -Force
+        }
         "compile_sp_to_sourcemod_plugins" {
             $scriptingDir = Join-Path $StagingDir "addons\sourcemod\scripting"
             $includeDir = Join-Path $scriptingDir "include"
@@ -246,8 +252,11 @@ $requiredFiles = @(
     "addons\sourcemod\plugins\l4d2_vocalizebasedmodel.smx",
     "addons\sourcemod\gamedata\l4d2_vocalizebasedmodel.txt",
     "addons\sourcemod\plugins\l4d2_trigger_flow_fix.smx",
+    "addons\sourcemod\plugins\l4dafkfix_deadbot.smx",
     "addons\sourcemod\plugins\l4d2_unique_survivors.smx",
     "addons\sourcemod\plugins\survivor_chat_select.smx",
+    "addons\sourcemod\gamedata\survivor_afk_fix.txt",
+    "addons\sourcemod\plugins\survivor_afk_fix.smx",
     "cfg\listenserver.cfg",
     "cfg\sourcemod\sourcemod.cfg",
     "cfg\sourcemod\l4dmultislots.cfg",

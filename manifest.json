@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "target_max_players": 8,
   "components": [
     {
@@ -51,7 +51,7 @@
     {
       "name": "multislots",
       "version": "2026_12_22_1314",
-      "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix (HarryPotter / fbef0102) pre-compilados para SM 1.12",
+      "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix + AFK DeadBot Fix (HarryPotter / fbef0102) para SM 1.12",
       "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_22_1314/Harry-L4D1_2-Plugins-1.12.zip",
       "sha256": "BF4079AD595D4DF25E3374E51225B69C2C7318F8C77AC437C8172F4FD1783B2E",
       "archive_type": "zip",
@@ -63,7 +63,8 @@
         "Harry-L4D1_2-Plugins-1.12/l4dmultislots/translations",
         "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/gamedata",
         "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/plugins",
-        "Harry-L4D1_2-Plugins-1.12/l4d2_trigger_flow_fix/plugins"
+        "Harry-L4D1_2-Plugins-1.12/l4d2_trigger_flow_fix/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4dafkfix_deadbot/plugins"
       ]
     },
     {
@@ -87,6 +88,26 @@
       "archive_type": "sp",
       "extract_mode": "compile_sp_to_sourcemod_plugins",
       "output_name": "survivor_chat_select.smx"
+    },
+    {
+      "name": "survivor_afk_fix_gamedata",
+      "version": "1.0.4",
+      "description": "Gamedata do Survivor AFK Fix (Lux) para corrigir retorno do modo ausente com 5+ sobreviventes",
+      "url": "https://raw.githubusercontent.com/LuxLuma/Left-4-fix/a3016b7c182049ca77ad3f817a7124ed812d5880/left%204%20fix/survivors/survivor_afk_fix/gamedata/survivor_afk_fix.txt",
+      "sha256": "44FD362932C49424590A53395F7C2CB45E8D6D12F471AAAA56F97A3C708B9660",
+      "archive_type": "txt",
+      "extract_mode": "copy_file_to_sourcemod_gamedata",
+      "output_name": "survivor_afk_fix.txt"
+    },
+    {
+      "name": "survivor_afk_fix",
+      "version": "1.0.4",
+      "description": "Survivor AFK Fix (Lux) - corrige bug de ficar preso em espectador ao ficar ausente com 5+ jogadores",
+      "url": "https://raw.githubusercontent.com/LuxLuma/Left-4-fix/a3016b7c182049ca77ad3f817a7124ed812d5880/left%204%20fix/survivors/survivor_afk_fix/scripting/survivor_afk_fix.sp",
+      "sha256": "FB22D72206C94F86BDA94284BD2AB30A03C7E75E693F739BCF5E0CC8C156BF1A",
+      "archive_type": "sp",
+      "extract_mode": "compile_sp_to_sourcemod_plugins",
+      "output_name": "survivor_afk_fix.smx"
     }
   ]
 }
