@@ -53,9 +53,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console -condebug...
+echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console -condebug +sv_setmax 31 -maxplayers 31...
 echo (Feche o jogo normalmente pelo menu para a limpeza automatica VAC funcionar!)
-start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console -condebug
+start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console -condebug +sv_setmax 31 -maxplayers 31
 
 :CLEANUP
 echo [3/3] Salvando logs de erro da sessao e limpando arquivos do mod (VAC)...

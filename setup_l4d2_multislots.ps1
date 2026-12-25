@@ -223,7 +223,12 @@ foreach ($comp in $manifest.components) {
     }
 }
 
-# 4. Copiar configuracoes sanitizadas para o staging
+# 4. Remover plugin padrao incompativel com L4D2 (nextmap.smx) e copiar configs sanitizadas
+$nextmapPlugin = Join-Path $StagingDir "addons\sourcemod\plugins\nextmap.smx"
+if (Test-Path $nextmapPlugin) {
+    Remove-Item -Path $nextmapPlugin -Force -ErrorAction SilentlyContinue
+}
+
 $cfgTarget = Join-Path $StagingDir "cfg"
 $smCfgTarget = Join-Path $StagingDir "cfg\sourcemod"
 New-Item -ItemType Directory -Force -Path $cfgTarget | Out-Null
