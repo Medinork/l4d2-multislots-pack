@@ -1,0 +1,182 @@
+"Phrases"
+{
+	"TAG"
+	{
+		"en"			"[{olive}Emotes{default}]"
+		"pt"			"[{olive}Emotes{default}]"
+	}
+
+	"USAGE"
+	{
+		"en"			"{olive}Usage{default}"
+		"pt"			"{olive}Uso{default}"
+	}
+
+	"NO_DANCES_ACCESS_FLAG"
+	{
+		"en"			"You don't have access to use dances!!"
+		"pt"			"Voce nao tem permissao para usar dancas!"
+	}
+
+	"NO_EMOTES_ACCESS_FLAG"
+	{
+		"en"			"You don't have access to use emotes!!"
+		"pt"			"Voce nao tem permissao para usar emotes!"
+	}
+
+	"NOTSURVIVOR"
+	{
+		"en"			"You are not a survivor!"
+		"pt"			"Voce precisa ser um sobrevivente!"
+	}
+
+	"PAUSE_MODE"
+	{
+		"en"			"You can't use emotes in pause!"
+		"pt"			"Nao e possivel usar emotes com o jogo pausado!"
+	}
+
+	"MUST_BE_ALIVE"
+	{
+		"en"			"You must be alive to use this!"
+		"pt"			"Voce precisa estar vivo para usar emotes!"
+	}
+
+	"STAY_ON_GROUND"
+	{
+		"en"			"You must stay on the ground to use this!"
+		"pt"			"Fique no chao para usar emotes!"
+	}
+
+	"COOLDOWN_EMOTES"
+	{
+		"en"			"It is on cooldown!"
+		"pt"			"Aguarde um instante antes do proximo emote!"
+	}
+
+	"AMIN_1_INVALID"
+	{
+		"en"			"Argument 1 is invalid!!!"
+		"pt"			"Animacao invalida!"
+	}
+
+	"CANNOT_USE_NOW"
+	{
+		"en"			"You can't use it right now!"
+		"pt"			"Voce nao pode usar isso agora!"
+	}
+
+	"INVALID_CONFIG_ID"
+	{
+		"en"			"The Config ID is {red}invalid{default}, it must be between ({green}1{default}-{green}%d{default}) or {green}0{default} for random"
+		"pt"			"ID de configuracao {red}invalido{default}, use ({green}1{default}-{green}%d{default}) ou {green}0{default} para aleatorio"
+	}
+
+	"INVALID_EMOTE_ID"
+	{
+		"en"			"The Emote ID is {red}invalid{default}, it must be in the range ({green}1{default}-{green}%d{default}) or {green}0{default} for random"
+		"pt"			"ID de emote {red}invalido{default}, use ({green}1{default}-{green}%d{default}) ou {green}0{default} para aleatorio"
+	}
+
+	"INVALID_DANCE_ID"
+	{
+		"en"			"The Dance ID is {red}invalid{default}, it must be in the range ({green}1{default}-{green}%d{default}) or {green}0{default} for random"
+		"pt"			"ID de danca {red}invalido{default}, use ({green}1{default}-{green}%d{default}) ou {green}0{default} para aleatorio"
+	}
+
+	"RANDOM_EMOTE"
+	{
+		"en"			"Random Emote"
+		"pt"			"Emote Aleatorio"
+	}
+
+	"RANDOM_DANCE"
+	{
+		"en"			"Random Dance"
+		"pt"			"Danca Aleatoria"
+	}
+
+	"EMOTES_LIST"
+	{
+		"en"			"Emotes List (36)"
+		"pt"			"Lista de Emotes (36)"
+	}
+
+	"DANCES_LIST"
+	{
+		"en"			"Dances List (48)"
+		"pt"			"Lista de Dancinhas (48)"
+	}
+
+	"EMOTE_PLAYER"
+	{
+		"en"			"Emote player"
+		"pt"			"Aplicar emote em jogador"
+	}
+
+	"SELECT_EMOTE"
+	{
+		"en"			"Select Emote"
+		"pt"			"Selecionar Emote"
+	}
+
+	"TITLE_MAIM_MENU"
+	{
+		"en"			"Fortnite Emotes & Dances"
+		"pt"			"Emotes & Dancinhas Fortnite"
+	}
+
+	"TITLE_EMOTES_MENU"
+	{
+		"en"			"Fortnite Emotes"
+		"pt"			"Emotes Fortnite"
+	}
+
+	"ERROR_EMOTE_INFO"
+	{
+		"en"			"{red}Error{default} getting info from {red}%s{default}"
+		"pt"			"{red}Erro{default} ao carregar dados de {red}%s{default}"
+	}
+
+	"TITLE_DANCES_MENU"
+	{
+		"en"			"Fortnite Dances"
+		"pt"			"Dancinhas Fortnite"
+	}
+
+	"LATLOAD"
+	{
+		"en"			"The plugin loaded late, it is disabled until the next chapter."
+		"pt"			"O plugin carregou tarde e sera ativado no proximo capitulo."
+	}
+
+	"EMOTES_LIST_CONSOLE"
+	{
+		"en"			"List of emotes printed in your {green}console{default}"
+		"pt"			"Lista de codigos de emotes enviada no seu {green}console{default}"
+	}
+
+	"DANCE_LIST_CONSOLE"
+	{
+		"en"			"List of dances printed in your {green}console{default}"
+		"pt"			"Lista de codigos de dancas enviada no seu {green}console{default}"
+	}
+
+	"FILE"
+	{
+		"en"			"File"
+		"pt"			"Arquivo"
+	}
+
+	"CODE"
+	{
+		"en"			"Code"
+		"pt"			"Codigo"
+	}
+
+	"NAME"
+	{
+		"en"			"Name"
+		"pt"			"Nome"
+	}
+}

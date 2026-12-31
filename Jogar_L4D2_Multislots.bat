@@ -39,7 +39,7 @@ if not errorlevel 1 (
     exit /b 1
 )
 
-echo [1/3] Injetando mod Multislots em "%L4D2_DIR%"...
+echo [1/3] Injetando mod Multislots + Fortnite Emotes em "%L4D2_DIR%"...
 xcopy /E /I /Y "%STAGING%\addons" "%L4D2_DIR%\addons" >nul
 if errorlevel 1 (
     echo [ERRO] Falha ao copiar pasta addons para "%L4D2_DIR%".
@@ -52,10 +52,27 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+if exist "%STAGING%\models\fortnite_emotes" (
+    xcopy /E /I /Y "%STAGING%\models\fortnite_emotes" "%L4D2_DIR%\models\fortnite_emotes" >nul
+    if errorlevel 1 (
+        echo [ERRO] Falha ao copiar models\fortnite_emotes para "%L4D2_DIR%".
+        pause
+        exit /b 1
+    )
+)
+if exist "%STAGING%\sound\fortnite_emotes" (
+    xcopy /E /I /Y "%STAGING%\sound\fortnite_emotes" "%L4D2_DIR%\sound\fortnite_emotes" >nul
+    if errorlevel 1 (
+        echo [ERRO] Falha ao copiar sound\fortnite_emotes para "%L4D2_DIR%".
+        pause
+        exit /b 1
+    )
+)
 
-echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console -condebug +sv_setmax 31 -maxplayers 31...
+echo [2/3] Iniciando Left 4 Dead 2 com -insecure -console -condebug +sv_setmax 31 -maxplayers 31 +exec emotes_wheel.cfg...
+echo (Roda de Emotes: [V] Dancinhas ^| [B] Emotes ^| [N] Dancas Extras ^| Chat: /emote)
 echo (Feche o jogo normalmente pelo menu para a limpeza automatica VAC funcionar!)
-start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console -condebug +sv_setmax 31 -maxplayers 31
+start /wait "" "%GAME_ROOT%\left4dead2.exe" -insecure -console -condebug +sv_setmax 31 -maxplayers 31 +exec emotes_wheel.cfg
 
 :CLEANUP
 echo [3/3] Salvando logs de erro da sessao e limpando arquivos do mod (VAC)...
@@ -76,8 +93,12 @@ if exist "%L4D2_DIR%\addons\metamod_x64.vdf" del /F /Q "%L4D2_DIR%\addons\metamo
 if exist "%L4D2_DIR%\addons\l4dtoolz.dll" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.dll"
 if exist "%L4D2_DIR%\addons\l4dtoolz.vdf" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.vdf"
 if exist "%L4D2_DIR%\addons\l4dtoolz.so" del /F /Q "%L4D2_DIR%\addons\l4dtoolz.so"
+if exist "%L4D2_DIR%\addons\l4d2_fortnite_emotes_wheel.vpk" del /F /Q "%L4D2_DIR%\addons\l4d2_fortnite_emotes_wheel.vpk"
 if exist "%L4D2_DIR%\cfg\listenserver.cfg" del /F /Q "%L4D2_DIR%\cfg\listenserver.cfg"
+if exist "%L4D2_DIR%\cfg\emotes_wheel.cfg" del /F /Q "%L4D2_DIR%\cfg\emotes_wheel.cfg"
 if exist "%L4D2_DIR%\cfg\sourcemod" rmdir /S /Q "%L4D2_DIR%\cfg\sourcemod"
+if exist "%L4D2_DIR%\models\fortnite_emotes" rmdir /S /Q "%L4D2_DIR%\models\fortnite_emotes"
+if exist "%L4D2_DIR%\sound\fortnite_emotes" rmdir /S /Q "%L4D2_DIR%\sound\fortnite_emotes"
 
 set "CLEAN_OK=1"
 if exist "%L4D2_DIR%\addons\metamod" set "CLEAN_OK=0"
@@ -85,7 +106,11 @@ if exist "%L4D2_DIR%\addons\sourcemod" set "CLEAN_OK=0"
 if exist "%L4D2_DIR%\addons\l4dtoolz.dll" set "CLEAN_OK=0"
 if exist "%L4D2_DIR%\addons\l4dtoolz.vdf" set "CLEAN_OK=0"
 if exist "%L4D2_DIR%\addons\metamod.vdf" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\addons\l4d2_fortnite_emotes_wheel.vpk" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\cfg\emotes_wheel.cfg" set "CLEAN_OK=0"
 if exist "%L4D2_DIR%\cfg\sourcemod" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\models\fortnite_emotes" set "CLEAN_OK=0"
+if exist "%L4D2_DIR%\sound\fortnite_emotes" set "CLEAN_OK=0"
 
 if "%CLEAN_OK%"=="1" (
     echo [OK] Limpeza concluida! Seu L4D2 esta 100%% limpo para servidores oficiais com VAC.

@@ -1,0 +1,286 @@
+"RadialMenu"
+{
+	//--------------------------------------------------------------
+	// Menus originais do Left 4 Dead 2 (preservados intactos)
+	//--------------------------------------------------------------
+	"Orders,Survivor,Alive"
+	{
+		"Center"
+		{
+			"command"	"vocalize smartlook"
+			"text"		"#L4D_rosetta_look"
+		}
+		"North"
+		{
+			"command"	"vocalize PlayerMoveOn"
+			"text"		"#L4D_rosetta_letsgo"
+		}
+		"NorthEast"
+		{
+			"command"	"vocalize PlayerLeadOn"
+			"text"		"#L4D_rosetta_youtakelead"
+		}
+		"East"
+		{
+			"command"	"vocalize PlayerHurryUp"
+			"text"		"#L4D_rosetta_hurry"
+		}
+		"SouthEast"
+		{
+			"command"	"vocalize PlayerNiceJob"
+			"text"		"#L4D_rosetta_nicejob"
+		}
+		"South"
+		{
+			"command"	"vocalize PlayerWaitHere"
+			"text"		"#L4D_rosetta_waithere"
+		}
+		"SouthWest"
+		{
+			"command"	"vocalize PlayerToTheRescue"
+			"text"		"#L4D_rosetta_totherescue"
+		}
+		"West"
+		{
+			"command"	"vocalize PlayerWarnCareful"
+			"text"		"#L4D_rosetta_becareful"
+		}
+		"NorthWest"
+		{
+			"command"	"vocalize PlayerImWithYou"
+			"text"		"#L4D_rosetta_withyou"
+		}
+	}
+	//--------------------------------------------------------------
+	"QA,Survivor,Alive"
+	{
+		"Center"
+		{
+			"command"	"vocalize PlayerAskReady"
+			"text"		"#L4D_rosetta_ready"
+		}
+		"North"
+		{
+			"command"	"vocalize PlayerLaugh"
+			"text"		"#L4D_rosetta_laugh"
+		}
+		"NorthEast"
+		{
+			"command"	"vocalize PlayerTaunt"
+			"text"		"#L4D_rosetta_taunt"
+		}
+		"East"
+		{
+			"command"	"vocalize PlayerNegative"
+			"text"		"#L4D_rosetta_negative"
+		}
+		"SouthEast"
+		{
+			"command"	"vocalize PlayerNo"
+			"text"		"#L4D_rosetta_no"
+		}
+		"South"
+		{
+			"command"	"vocalize PlayerSorry"
+			"text"		"#L4D_rosetta_sorry"
+		}
+		"SouthWest"
+		{
+			"command"	"vocalize PlayerYes"
+			"text"		"#L4D_rosetta_yes"
+		}
+		"West"
+		{
+			"command"	"vocalize PlayerHurrah"
+			"text"		"#L4D_rosetta_hurrah"
+		}
+		"NorthWest"
+		{
+			"command"	"vocalize PlayerThanks"
+			"text"		"#L4D_rosetta_thankyou"
+		}
+	}
+	//--------------------------------------------------------------
+	"Orders,Zombie,Alive"
+	{
+		"Center"
+		{
+			"command"	"vocalize PlayerZombieTaunt"
+			"label"		"#L4D_rosetta_grrrr"
+		}
+	}
+	//--------------------------------------------------------------
+	"QA,Zombie,Alive"
+	{
+		"Center"
+		{
+			"command"	"vocalize PlayerZombieTaunt"
+			"text"		"#L4D_rosetta_grrrr"
+		}
+	}
+	//--------------------------------------------------------------
+	"Alerts,Zombie,Alive"
+	{
+		"Center"
+		{
+			"command"	"vocalize PlayerZombieTaunt"
+			"text"		"#L4D_rosetta_grrrr"
+		}
+	}
+
+	//--------------------------------------------------------------
+	// Roda 1: Dancinhas Fortnite (Tecla V -> +mouse_menu FortniteDances)
+	//--------------------------------------------------------------
+	"FortniteDances"
+	{
+		"Center"
+		{
+			"command"	"sm_emote"
+			"text"		"Menu Completo (/emote)"
+		}
+		"North"
+		{
+			"command"	"sm_dance 1"
+			"text"		"Dance Moves"
+		}
+		"NorthEast"
+		{
+			"command"	"sm_dance 25"
+			"text"		"Floss"
+		}
+		"East"
+		{
+			"command"	"sm_dance 18"
+			"text"		"Take The L"
+		}
+		"SouthEast"
+		{
+			"command"	"sm_dance 2"
+			"text"		"Orange Justice"
+		}
+		"South"
+		{
+			"command"	"sm_dance 4"
+			"text"		"Electro Shuffle"
+		}
+		"SouthWest"
+		{
+			"command"	"sm_dance 27"
+			"text"		"Fresh"
+		}
+		"West"
+		{
+			"command"	"sm_dance 7"
+			"text"		"Best Mates"
+		}
+		"NorthWest"
+		{
+			"command"	"sm_dance 13"
+			"text"		"Hype"
+		}
+	}
+
+	//--------------------------------------------------------------
+	// Roda 2: Emotes & Zoacao (Tecla B -> +mouse_menu FortniteEmotes)
+	//--------------------------------------------------------------
+	"FortniteEmotes"
+	{
+		"Center"
+		{
+			"command"	"sm_dance 0"
+			"text"		"Danca Aleatoria!"
+		}
+		"North"
+		{
+			"command"	"sm_emote 23"
+			"text"		"Risada (Laugh)"
+		}
+		"NorthEast"
+		{
+			"command"	"sm_emote 9"
+			"text"		"Chug (Golao)"
+		}
+		"East"
+		{
+			"command"	"sm_emote 30"
+			"text"		"Salgado (Salt)"
+		}
+		"SouthEast"
+		{
+			"command"	"sm_emote 25"
+			"text"		"Chuva de Dinheiro"
+		}
+		"South"
+		{
+			"command"	"sm_emote 13"
+			"text"		"Facepalm"
+		}
+		"SouthWest"
+		{
+			"command"	"sm_emote 1"
+			"text"		"Finger Guns"
+		}
+		"West"
+		{
+			"command"	"sm_emote 31"
+			"text"		"Continencia"
+		}
+		"NorthWest"
+		{
+			"command"	"sm_emote 6"
+			"text"		"Mandar Beijo"
+		}
+	}
+
+	//--------------------------------------------------------------
+	// Roda 3: Dancinhas Extras (Tecla N -> +mouse_menu FortniteDances2)
+	//--------------------------------------------------------------
+	"FortniteDances2"
+	{
+		"Center"
+		{
+			"command"	"sm_stopemote"
+			"text"		"Parar Emote"
+		}
+		"North"
+		{
+			"command"	"sm_dance 33"
+			"text"		"Infinite Dab"
+		}
+		"NorthEast"
+		{
+			"command"	"sm_dance 42"
+			"text"		"Robot"
+		}
+		"East"
+		{
+			"command"	"sm_dance 19"
+			"text"		"Breakdance"
+		}
+		"SouthEast"
+		{
+			"command"	"sm_dance 9"
+			"text"		"Capoeira"
+		}
+		"South"
+		{
+			"command"	"sm_dance 29"
+			"text"		"Guitarra"
+		}
+		"SouthWest"
+		{
+			"command"	"sm_dance 17"
+			"text"		"Minhoca (Worm)"
+		}
+		"West"
+		{
+			"command"	"sm_dance 43"
+			"text"		"T-Rex"
+		}
+		"NorthWest"
+		{
+			"command"	"sm_dance 11"
+			"text"		"Galinha (Chicken)"
+		}
+	}
+}

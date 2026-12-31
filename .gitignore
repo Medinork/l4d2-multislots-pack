@@ -7,8 +7,15 @@
 *.zip
 *.tar.gz
 *.7z
+*.vpk
+*.mdl
+*.vvd
+*.vtx
+*.mp3
+*.bz2
 staging/
 l4d2_multislots_staging/
+addons_amigos/
 _downloads/
 l4d2_path.txt
 logs_sessao/

@@ -111,6 +111,40 @@ function Expand-ZipSubpathsToSourceMod {
     }
 }
 
+function Expand-ZipSubpathsToRoot {
+    param(
+        [string]$ZipPath,
+        [string]$DestinationRoot,
+        [string[]]$Subpaths
+    )
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        foreach ($subpath in $Subpaths) {
+            $normPrefix = ($subpath.TrimEnd('/') + '/')
+            $matched = $false
+
+            foreach ($entry in $zip.Entries) {
+                if ($entry.FullName.StartsWith($normPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $matched = $true
+                    if ([string]::IsNullOrEmpty($entry.Name)) { continue }
+                    $relPath = $entry.FullName -replace '/', '\'
+                    $targetPath = Join-Path $DestinationRoot $relPath
+                    $parentDir = Split-Path -Parent $targetPath
+                    New-Item -ItemType Directory -Force -Path $parentDir | Out-Null
+                    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $targetPath, $true)
+                }
+            }
+
+            if (-not $matched) {
+                throw "Subcaminho esperado nao encontrado no arquivo ZIP: $subpath"
+            }
+        }
+    }
+    finally {
+        $zip.Dispose()
+    }
+}
+
 # 1. Localizar pasta do Left 4 Dead 2
 if (-not $SkipL4D2Check) {
     $l4d2Dir = if ($L4D2Path) { $L4D2Path } else { Find-L4D2Path }
@@ -193,11 +227,35 @@ foreach ($comp in $manifest.components) {
             $smDir = Join-Path $StagingDir "addons\sourcemod"
             Expand-ZipSubpathsToSourceMod -ZipPath $downloadFile -SourceModDir $smDir -Subpaths $comp.subpaths
         }
+        "subpaths_to_root" {
+            Expand-ZipSubpathsToRoot -ZipPath $downloadFile -DestinationRoot $StagingDir -Subpaths $comp.subpaths
+        }
         "copy_file_to_sourcemod_gamedata" {
             $gdDir = Join-Path $StagingDir "addons\sourcemod\gamedata"
             New-Item -ItemType Directory -Force -Path $gdDir | Out-Null
             $outName = if ($comp.output_name) { $comp.output_name } else { "$($comp.name).txt" }
             Copy-Item -Path $downloadFile -Destination (Join-Path $gdDir $outName) -Force
+        }
+        "copy_file_to_sourcemod_include" {
+            $incDir = Join-Path $StagingDir "addons\sourcemod\scripting\include"
+            New-Item -ItemType Directory -Force -Path $incDir | Out-Null
+            $outName = if ($comp.output_name) { $comp.output_name } else { "$($comp.name).inc" }
+            Copy-Item -Path $downloadFile -Destination (Join-Path $incDir $outName) -Force
+        }
+        "extract_nupkg_dll_to_downloads" {
+            $outName = if ($comp.output_name) { $comp.output_name } else { "$($comp.name).dll" }
+            $dllOutPath = Join-Path $DownloadsDir $outName
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($downloadFile)
+            try {
+                $dllEntry = $zip.Entries | Where-Object { $_.FullName -ieq $comp.entry_path } | Select-Object -First 1
+                if (-not $dllEntry) {
+                    throw "Entrada '$($comp.entry_path)' nao encontrada no pacote $($comp.name)."
+                }
+                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($dllEntry, $dllOutPath, $true)
+            }
+            finally {
+                $zip.Dispose()
+            }
         }
         "compile_sp_to_sourcemod_plugins" {
             $scriptingDir = Join-Path $StagingDir "addons\sourcemod\scripting"
@@ -223,7 +281,33 @@ foreach ($comp in $manifest.components) {
     }
 }
 
-# 4. Remover plugin padrao incompativel com L4D2 (nextmap.smx) e copiar configs sanitizadas
+# 4. Preparar assets dos Emotes Fortnite 100% nativamente em PowerShell (sem exigir Python)
+$emotesBuilder = Join-Path $RootDir "tools\build_emotes_assets.ps1"
+$sharpZipDll = Join-Path $DownloadsDir "ICSharpCode.SharpZipLib.dll"
+Write-Host "-> Preparando audios, patches e VPK da Roda de Emotes Fortnite (PowerShell nativo)..." -ForegroundColor Cyan
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $emotesBuilder -RootDir $RootDir -StagingDir $StagingDir -SharpZipLibDll $sharpZipDll
+if ($LASTEXITCODE -ne 0) {
+    throw "Falha ao preparar assets/VPK do Fortnite Emotes Extended."
+}
+
+$scriptingDir = Join-Path $StagingDir "addons\sourcemod\scripting"
+$includeDir = Join-Path $scriptingDir "include"
+$smPluginsDir = Join-Path $StagingDir "addons\sourcemod\plugins"
+$spcomp = Join-Path $scriptingDir "spcomp.exe"
+if (-not (Test-Path $spcomp)) { $spcomp = Join-Path $scriptingDir "spcomp64.exe" }
+if (-not (Test-Path $spcomp)) {
+    throw "Compilador SourcePawn (spcomp.exe) nao encontrado em $scriptingDir."
+}
+$fnEmotesSp = Join-Path $scriptingDir "fortnite_emotes_extended.sp"
+$fnEmotesSmx = Join-Path $smPluginsDir "fortnite_emotes_extended.smx"
+Write-Host "-> Recompilando fortnite_emotes_extended.sp (com suporte a roda radial e correcoes)..." -ForegroundColor Cyan
+$compileFnOut = & $spcomp $fnEmotesSp "-i$includeDir" "-i$scriptingDir" "-o$fnEmotesSmx" 2>&1
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $fnEmotesSmx)) {
+    throw "Falha ao compilar fortnite_emotes_extended.sp:`n$($compileFnOut -join "`n")"
+}
+Write-Host "   [OK] fortnite_emotes_extended.smx compilado com sucesso!" -ForegroundColor Green
+
+# 5. Remover plugin padrao incompativel com L4D2 (nextmap.smx) e copiar configs e traducoes PT-BR
 $nextmapPlugin = Join-Path $StagingDir "addons\sourcemod\plugins\nextmap.smx"
 if (Test-Path $nextmapPlugin) {
     Remove-Item -Path $nextmapPlugin -Force -ErrorAction SilentlyContinue
@@ -231,22 +315,29 @@ if (Test-Path $nextmapPlugin) {
 
 $cfgTarget = Join-Path $StagingDir "cfg"
 $smCfgTarget = Join-Path $StagingDir "cfg\sourcemod"
+$smTransTarget = Join-Path $StagingDir "addons\sourcemod\translations"
 New-Item -ItemType Directory -Force -Path $cfgTarget | Out-Null
 New-Item -ItemType Directory -Force -Path $smCfgTarget | Out-Null
+New-Item -ItemType Directory -Force -Path $smTransTarget | Out-Null
 
 Copy-Item (Join-Path $RootDir "configs\listenserver.cfg") -Destination (Join-Path $cfgTarget "listenserver.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\emotes_wheel.cfg") -Destination (Join-Path $cfgTarget "emotes_wheel.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\sourcemod.cfg") -Destination (Join-Path $smCfgTarget "sourcemod.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4dmultislots.cfg") -Destination (Join-Path $smCfgTarget "l4dmultislots.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4d2_unique_survivors.cfg") -Destination (Join-Path $smCfgTarget "l4d2_unique_survivors.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4dscs.cfg") -Destination (Join-Path $smCfgTarget "l4dscs.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\fortnite_emotes_extended.cfg") -Destination (Join-Path $smCfgTarget "fortnite_emotes_extended.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\translations\fnemotes.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes.phrases.txt") -Force
+Copy-Item (Join-Path $RootDir "configs\translations\fnemotes_original.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes_original.phrases.txt") -Force
 
-# 5. Validar presenca dos artefatos essenciais no staging
+# 6. Validar presenca dos artefatos essenciais no staging
 $requiredFiles = @(
     "addons\metamod.vdf",
     "addons\metamod\bin\server.dll",
     "addons\metamod\sourcemod.vdf",
     "addons\l4dtoolz.dll",
     "addons\l4dtoolz.vdf",
+    "addons\l4d2_fortnite_emotes_wheel.vpk",
     "addons\sourcemod\extensions\dhooks.ext.dll",
     "addons\sourcemod\plugins\left4dhooks.smx",
     "addons\sourcemod\gamedata\left4dhooks.l4d2.txt",
@@ -262,11 +353,22 @@ $requiredFiles = @(
     "addons\sourcemod\plugins\survivor_chat_select.smx",
     "addons\sourcemod\gamedata\survivor_afk_fix.txt",
     "addons\sourcemod\plugins\survivor_afk_fix.smx",
+    "addons\sourcemod\plugins\fortnite_emotes_extended.smx",
+    "addons\sourcemod\data\fnemotes\fnemotes_original.cfg",
+    "addons\sourcemod\translations\fnemotes.phrases.txt",
+    "addons\sourcemod\translations\fnemotes_original.phrases.txt",
+    "models\fortnite_emotes\original\fnemotesv101.mdl",
+    "models\fortnite_emotes\original\fnemotesv101.vvd",
+    "models\fortnite_emotes\original\fnemotesv101.dx90.vtx",
+    "sound\fortnite_emotes\original\Athena_Emote_Floss.mp3",
+    "sound\fortnite_emotes\original\Athena_Emotes_Takethel.mp3",
     "cfg\listenserver.cfg",
+    "cfg\emotes_wheel.cfg",
     "cfg\sourcemod\sourcemod.cfg",
     "cfg\sourcemod\l4dmultislots.cfg",
     "cfg\sourcemod\l4d2_unique_survivors.cfg",
-    "cfg\sourcemod\l4dscs.cfg"
+    "cfg\sourcemod\l4dscs.cfg",
+    "cfg\sourcemod\fortnite_emotes_extended.cfg"
 )
 
 foreach ($rel in $requiredFiles) {

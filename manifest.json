@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.3.4",
+  "version": "1.4.0",
   "target_max_players": 8,
   "components": [
     {
@@ -50,10 +50,10 @@
     },
     {
       "name": "multislots",
-      "version": "2026_12_22_1314",
+      "version": "2026_12_29_1749",
       "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix + AFK DeadBot Fix (HarryPotter / fbef0102) para SM 1.12",
-      "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_22_1314/Harry-L4D1_2-Plugins-1.12.zip",
-      "sha256": "BF4079AD595D4DF25E3374E51225B69C2C7318F8C77AC437C8172F4FD1783B2E",
+      "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_29_1749/Harry-L4D1_2-Plugins-1.12.zip",
+      "sha256": "456662989A51E5774BB620A138059A98FDD2B7008C7BD32CE6C723030DFF90C7",
       "archive_type": "zip",
       "extract_mode": "subpaths_to_sourcemod",
       "subpaths": [
@@ -108,6 +108,71 @@
       "archive_type": "sp",
       "extract_mode": "compile_sp_to_sourcemod_plugins",
       "output_name": "survivor_afk_fix.smx"
+    },
+    {
+      "name": "fortnite_emotes_extended",
+      "version": "1.7.0",
+      "description": "Fortnite Emotes Extended L4D2 (AoC-Gamers) - 36 emotes, 48 dancas, 60 musicas e modelo com suporte masculino/feminino (_F)",
+      "url": "https://github.com/AoC-Gamers/Fortnite-Emotes-Extended/releases/download/channel/latest/fortnite-emotes-extended-latest.zip",
+      "sha256": "1DD702758397F0490627CAEC2513A788E720B5A8EFF36E1261C3192A54167389",
+      "archive_type": "zip",
+      "extract_mode": "subpaths_to_root",
+      "subpaths": [
+        "addons/sourcemod",
+        "models/fortnite_emotes",
+        "sound/fortnite_emotes"
+      ]
+    },
+    {
+      "name": "fnemotes_inc_colors",
+      "version": "1.7.0",
+      "description": "Include colors.inc (commit pinado AoC-Gamers) para recompilacao do Fortnite Emotes Extended em SM 1.12",
+      "url": "https://raw.githubusercontent.com/AoC-Gamers/Fortnite-Emotes-Extended/fb0f80ac8c2c5e3e0266aba32edb6f373e02cc33/addons/sourcemod/scripting/include/colors.inc",
+      "sha256": "6A31D77CD140CBEA69BAE1D2953EAF6E0C8FF173D8125B96BD97102F2DB64034",
+      "archive_type": "inc",
+      "extract_mode": "copy_file_to_sourcemod_include",
+      "output_name": "colors.inc"
+    },
+    {
+      "name": "fnemotes_inc_pause",
+      "version": "1.7.0",
+      "description": "Include pause.inc (commit pinado AoC-Gamers) para recompilacao do Fortnite Emotes Extended em SM 1.12",
+      "url": "https://raw.githubusercontent.com/AoC-Gamers/Fortnite-Emotes-Extended/fb0f80ac8c2c5e3e0266aba32edb6f373e02cc33/addons/sourcemod/scripting/include/pause.inc",
+      "sha256": "FEA5D6AEC464B3E677DE6C755E2427AFC34AB1D4348153661D08963E900E3BD7",
+      "archive_type": "inc",
+      "extract_mode": "copy_file_to_sourcemod_include",
+      "output_name": "pause.inc"
+    },
+    {
+      "name": "fnemotes_inc_readyup",
+      "version": "1.7.0",
+      "description": "Include readyup.inc (commit pinado AoC-Gamers) para recompilacao do Fortnite Emotes Extended em SM 1.12",
+      "url": "https://raw.githubusercontent.com/AoC-Gamers/Fortnite-Emotes-Extended/fb0f80ac8c2c5e3e0266aba32edb6f373e02cc33/addons/sourcemod/scripting/include/readyup.inc",
+      "sha256": "B5E9C845588CF4AB759FE11AABBA6DB15B956E17413FC6A1DAC7BC689A8F36A1",
+      "archive_type": "inc",
+      "extract_mode": "copy_file_to_sourcemod_include",
+      "output_name": "readyup.inc"
+    },
+    {
+      "name": "fnemotes_inc_vip_core",
+      "version": "1.7.0",
+      "description": "Include vip_core.inc (commit pinado AoC-Gamers) para recompilacao do Fortnite Emotes Extended em SM 1.12",
+      "url": "https://raw.githubusercontent.com/AoC-Gamers/Fortnite-Emotes-Extended/fb0f80ac8c2c5e3e0266aba32edb6f373e02cc33/addons/sourcemod/scripting/include/vip_core.inc",
+      "sha256": "08E18B04CE631BE9A9C00DAEBB0C5DE37ACF847A7FBD62975766E16BFD9E89F5",
+      "archive_type": "inc",
+      "extract_mode": "copy_file_to_sourcemod_include",
+      "output_name": "vip_core.inc"
+    },
+    {
+      "name": "sharpziplib",
+      "version": "1.4.2",
+      "description": "SharpZipLib (NuGet oficial) - usado temporariamente no setup para descomprimir .mp3.bz2 e calcular CRC32 do VPK sem exigir Python",
+      "url": "https://www.nuget.org/api/v2/package/SharpZipLib/1.4.2",
+      "sha256": "FE0895AA2930A2B1B65CAA9F37DB8BCA35125EBDF9CC1B99D855F6AFC5FF5946",
+      "archive_type": "nupkg",
+      "extract_mode": "extract_nupkg_dll_to_downloads",
+      "entry_path": "lib/netstandard2.0/ICSharpCode.SharpZipLib.dll",
+      "output_name": "ICSharpCode.SharpZipLib.dll"
     }
   ]
 }
