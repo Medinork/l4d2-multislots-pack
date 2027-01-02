@@ -319,6 +319,19 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $chatTpSmx)) {
 }
 Write-Host "   [OK] l4d2_chat_teleport.smx compilado com sucesso!" -ForegroundColor Green
 
+# Corrigir ABI Windows (__thiscall RET 4) no gamedata do l4d2_inputkill_block:
+# CBaseEntity::InputKill(inputdata_t &) recebe referencia (ponteiro 4 bytes = objectptr), nao struct por valor (20 bytes).
+$ikGamedata = Join-Path $StagingDir "addons\sourcemod\gamedata\l4d2_inputkill_block.txt"
+if (Test-Path $ikGamedata) {
+    $ikTxt = [System.IO.File]::ReadAllText($ikGamedata)
+    $ikFixed = [regex]::Replace($ikTxt, '"type"\s+"object"\s*\r?\n\s*"size"\s+"20"', '"type"  "objectptr"')
+    if ($ikFixed -ne $ikTxt) {
+        $utf8NoBomGd = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($ikGamedata, $ikFixed, $utf8NoBomGd)
+        Write-Host "   [OK] l4d2_inputkill_block.txt corrigido para ABI Windows (objectptr / RET 4)." -ForegroundColor Green
+    }
+}
+
 # 5. Remover plugin padrao incompativel com L4D2 (nextmap.smx) e copiar configs e traducoes PT-BR
 $nextmapPlugin = Join-Path $StagingDir "addons\sourcemod\plugins\nextmap.smx"
 if (Test-Path $nextmapPlugin) {
