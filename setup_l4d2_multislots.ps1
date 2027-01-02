@@ -319,6 +319,18 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $chatTpSmx)) {
 }
 Write-Host "   [OK] l4d2_chat_teleport.smx compilado com sucesso!" -ForegroundColor Green
 
+$hostFunSp = Join-Path $RootDir "plugins_src\l4d2_host_admin_fun.sp"
+$hostFunSmx = Join-Path $smPluginsDir "l4d2_host_admin_fun.smx"
+if (-not (Test-Path $hostFunSp)) {
+    throw "Codigo-fonte do plugin de admin/diversao nao encontrado em: $hostFunSp"
+}
+Write-Host "-> Compilando l4d2_host_admin_fun.sp (Auto-Admin Host + /fun)..." -ForegroundColor Cyan
+$compileFunOut = & $spcomp $hostFunSp "-i$includeDir" "-o$hostFunSmx" 2>&1
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $hostFunSmx)) {
+    throw "Falha ao compilar l4d2_host_admin_fun.sp:`n$($compileFunOut -join "`n")"
+}
+Write-Host "   [OK] l4d2_host_admin_fun.smx compilado com sucesso!" -ForegroundColor Green
+
 # Corrigir ABI Windows (__thiscall RET 4) no gamedata do l4d2_inputkill_block:
 # CBaseEntity::InputKill(inputdata_t &) recebe referencia (ponteiro 4 bytes = objectptr), nao struct por valor (20 bytes).
 $ikGamedata = Join-Path $StagingDir "addons\sourcemod\gamedata\l4d2_inputkill_block.txt"
@@ -353,6 +365,7 @@ Copy-Item (Join-Path $RootDir "configs\l4d2_unique_survivors.cfg") -Destination 
 Copy-Item (Join-Path $RootDir "configs\l4dscs.cfg") -Destination (Join-Path $smCfgTarget "l4dscs.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\fortnite_emotes_extended.cfg") -Destination (Join-Path $smCfgTarget "fortnite_emotes_extended.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4d2_chat_teleport.cfg") -Destination (Join-Path $smCfgTarget "l4d2_chat_teleport.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4d2_host_admin_fun.cfg") -Destination (Join-Path $smCfgTarget "l4d2_host_admin_fun.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes.phrases.txt") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes_original.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes_original.phrases.txt") -Force
 
@@ -382,6 +395,7 @@ $requiredFiles = @(
     "addons\sourcemod\gamedata\l4d2_inputkill_block.txt",
     "addons\sourcemod\plugins\l4d2_inputkill_block.smx",
     "addons\sourcemod\plugins\l4d2_chat_teleport.smx",
+    "addons\sourcemod\plugins\l4d2_host_admin_fun.smx",
     "addons\sourcemod\plugins\fortnite_emotes_extended.smx",
     "addons\sourcemod\data\fnemotes\fnemotes_original.cfg",
     "addons\sourcemod\translations\fnemotes.phrases.txt",
@@ -398,7 +412,8 @@ $requiredFiles = @(
     "cfg\sourcemod\l4d2_unique_survivors.cfg",
     "cfg\sourcemod\l4dscs.cfg",
     "cfg\sourcemod\fortnite_emotes_extended.cfg",
-    "cfg\sourcemod\l4d2_chat_teleport.cfg"
+    "cfg\sourcemod\l4d2_chat_teleport.cfg",
+    "cfg\sourcemod\l4d2_host_admin_fun.cfg"
 )
 
 foreach ($rel in $requiredFiles) {

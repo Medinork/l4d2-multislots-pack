@@ -23,6 +23,7 @@ Pacote automatizado para hospedar partidas cooperativas de **Left 4 Dead 2** com
 | **Survivor AFK Fix + DeadBot Fix** | `1.0.4` (Lux) + `fbef0102` | Corrige o bug de ficar preso em espectador ao ficar ausente (AFK/Idle) em partidas de 5–8 jogadores |
 | **InputKill Block (`blueblur`)** | `1.3` (DHooks SM 1.12) | Impede que gatilhos de mapa, transicoes ou entidades parentadas expulsem jogadores com `Kicked by Console : CBaseEntity::InputKill()` |
 | **Chat Teleport & Unstuck** | `1.0.0` (compilado via SM 1.12) | Comandos de chat (`/tp`, `/tphere`, `/tpall`, `/stuck` / `/desbugar`) para resgatar jogadores que nascem bugados fora do mapa |
+| **Host Auto-Admin & Fun Commands** | `1.0.0` (compilado via SM 1.12) | Concede Admin Root automatico para quem abrir o servidor local (`!admin` + `!slap`/`!freeze`/`!drug`/`!noclip`) e adiciona menu `/fun` (`/god`, `/heal`, `/revive`, `/infammo`, `/give`, `/spawn`, `/limpar`, `/danceall`, `/speed`, `/grav`, `/color`, `/daradmin`) |
 | **Fortnite Emotes Extended + Roda Radial** | `1.7.0` (AoC-Gamers + patch SM 1.12) | 36 emotes, 48 dancinhas estilo Fortnite, 60 musicas, suporte masculino/feminino (`_F` para Zoey e Rochelle), comando `/emote` e 3 Rodas Radiais (`V`, `B`, `N`) |
 | **SharpZipLib (NuGet, apenas no setup)** | `1.4.2` | Usado temporariamente durante a instalacao para descomprimir os audios `.mp3.bz2` e validar CRC32 do VPK em PowerShell nativo (zero Python) |
 
@@ -66,6 +67,10 @@ De duplo clique em **`Jogar_L4D2_Multislots.bat`**.
   - **`/tp`** ou **`!tp`** (ou **`/tp nome`**): abre o menu para escolher ate qual sobrevivente teleportar.
   - **`/tphere`** ou **`!puxar`** (ou **`/puxar nome`**): abre o menu para puxar um colega bugado ate voce.
   - **`/tpall`** ou **`!puxartodos`**: puxa todos os sobreviventes vivos de uma vez para a sua posicao.
+- **Admin Automatico do Host & Comandos Divertidos (`/admin` e `/fun`):**
+  - Quem abrir a sala recebe **Admin Root (`z`) automaticamente** (sem configurar SteamID).
+  - **`/admin`** ou **`!admin`**: menu oficial do SourceMod (Kick, Slay, Slap, Freeze, Drug/Bebado, Burn, Beacon, Timebomb, Noclip, Mudar Mapa, Votacoes, Forcar Emote em jogador).
+  - **`/fun`** ou **`!zoeira`**: menu rapido em PT-BR com **`/god`** (invencivel), **`/heal`** (curar 100%), **`/revive`** (reviver/ressuscitar), **`/infammo`** (municao infinita), **`/give`** (M60, Motosserra, Lanca-Granadas, Katana, Gnomo...), **`/spawn`** (Tank, Witch, Horda, Especiais), **`/limpar`** (mata todos os zumbis), **`/danceall`** (Flashmob com todos dancando Fortnite sincronizados!), **`/speed`**, **`/grav`**, **`/color`** (cores e invisibilidade) e **`/daradmin <nome>`** (admin temporario para um amigo).
 
 ### 5. Para os amigos verem os Emotes e usarem a Roda Radial
 Como servidores locais do L4D2 nao enviam modelos e musicas customizados automaticamente pela rede, o instalador gera automaticamente a pasta **`addons_amigos/`** com:
@@ -82,7 +87,7 @@ Basta compactar a pasta **`addons_amigos/`** em `.zip` e enviar para seus amigos
 Com a partida aberta como Servidor Local, digite no console para confirmar:
 - `plugin_print` -> deve listar `L4DToolZ` e `Metamod:Source` carregados.
 - `meta list` -> deve listar `SourceMod` rodando.
-- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot`, `l4dmultislots`, `[L4D2] Unique Survivors`, `Survivor Chat Select`, `[L4D2]Survivor_AFK_Fix`, `l4dafkfix_deadbot`, `[L4D2] InputKill Block`, `[L4D2] Chat Teleport & Unstuck`, `l4d2_vocalizebasedmodel`, `l4d2_trigger_flow_fix` e `SM Fortnite Emotes Extended - L4D Version` ativos.
+- `sm plugins list` -> deve listar `Left 4 DHooks Direct`, `l4d_CreateSurvivorBot`, `l4dmultislots`, `[L4D2] Unique Survivors`, `Survivor Chat Select`, `[L4D2]Survivor_AFK_Fix`, `l4dafkfix_deadbot`, `[L4D2] InputKill Block`, `[L4D2] Chat Teleport & Unstuck`, `[L4D2] Host Auto-Admin & Fun Commands`, `l4d2_vocalizebasedmodel`, `l4d2_trigger_flow_fix` e `SM Fortnite Emotes Extended - L4D Version` ativos.
 - `status` -> deve exibir limite de `8` jogadores.
 - *(Opcional)* `sm_uniquecheck` -> mostra o personagem e modelo atribuido a cada sobrevivente na partida.
 

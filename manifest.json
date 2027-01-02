@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "target_max_players": 8,
   "components": [
     {
