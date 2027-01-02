@@ -307,6 +307,18 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $fnEmotesSmx)) {
 }
 Write-Host "   [OK] fortnite_emotes_extended.smx compilado com sucesso!" -ForegroundColor Green
 
+$chatTpSp = Join-Path $RootDir "plugins_src\l4d2_chat_teleport.sp"
+$chatTpSmx = Join-Path $smPluginsDir "l4d2_chat_teleport.smx"
+if (-not (Test-Path $chatTpSp)) {
+    throw "Codigo-fonte do plugin de teleporte nao encontrado em: $chatTpSp"
+}
+Write-Host "-> Compilando l4d2_chat_teleport.sp (/tp, /tphere, /tpall, /stuck)..." -ForegroundColor Cyan
+$compileTpOut = & $spcomp $chatTpSp "-i$includeDir" "-o$chatTpSmx" 2>&1
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $chatTpSmx)) {
+    throw "Falha ao compilar l4d2_chat_teleport.sp:`n$($compileTpOut -join "`n")"
+}
+Write-Host "   [OK] l4d2_chat_teleport.smx compilado com sucesso!" -ForegroundColor Green
+
 # 5. Remover plugin padrao incompativel com L4D2 (nextmap.smx) e copiar configs e traducoes PT-BR
 $nextmapPlugin = Join-Path $StagingDir "addons\sourcemod\plugins\nextmap.smx"
 if (Test-Path $nextmapPlugin) {
@@ -327,6 +339,7 @@ Copy-Item (Join-Path $RootDir "configs\l4dmultislots.cfg") -Destination (Join-Pa
 Copy-Item (Join-Path $RootDir "configs\l4d2_unique_survivors.cfg") -Destination (Join-Path $smCfgTarget "l4d2_unique_survivors.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4dscs.cfg") -Destination (Join-Path $smCfgTarget "l4dscs.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\fortnite_emotes_extended.cfg") -Destination (Join-Path $smCfgTarget "fortnite_emotes_extended.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4d2_chat_teleport.cfg") -Destination (Join-Path $smCfgTarget "l4d2_chat_teleport.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes.phrases.txt") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes_original.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes_original.phrases.txt") -Force
 
@@ -353,6 +366,9 @@ $requiredFiles = @(
     "addons\sourcemod\plugins\survivor_chat_select.smx",
     "addons\sourcemod\gamedata\survivor_afk_fix.txt",
     "addons\sourcemod\plugins\survivor_afk_fix.smx",
+    "addons\sourcemod\gamedata\l4d2_inputkill_block.txt",
+    "addons\sourcemod\plugins\l4d2_inputkill_block.smx",
+    "addons\sourcemod\plugins\l4d2_chat_teleport.smx",
     "addons\sourcemod\plugins\fortnite_emotes_extended.smx",
     "addons\sourcemod\data\fnemotes\fnemotes_original.cfg",
     "addons\sourcemod\translations\fnemotes.phrases.txt",
@@ -368,7 +384,8 @@ $requiredFiles = @(
     "cfg\sourcemod\l4dmultislots.cfg",
     "cfg\sourcemod\l4d2_unique_survivors.cfg",
     "cfg\sourcemod\l4dscs.cfg",
-    "cfg\sourcemod\fortnite_emotes_extended.cfg"
+    "cfg\sourcemod\fortnite_emotes_extended.cfg",
+    "cfg\sourcemod\l4d2_chat_teleport.cfg"
 )
 
 foreach ($rel in $requiredFiles) {

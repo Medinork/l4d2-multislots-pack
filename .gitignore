@@ -3,6 +3,7 @@
 *.so
 *.smx
 *.sp
+!plugins_src/*.sp
 *.exe
 *.zip
 *.tar.gz

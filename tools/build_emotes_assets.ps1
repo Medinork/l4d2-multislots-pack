@@ -300,8 +300,43 @@ $newDanceFlag = "    g_bClientDancing[iClient] = true;`n    g_fEmoteStartTime[iC
 if ($emotesTxt.Contains($oldDanceFlag) -and -not $emotesTxt.Contains("g_fEmoteStartTime")) {
     $emotesTxt = $emotesTxt.Replace($oldDanceFlag, $newDanceFlag)
 }
+
+# Substituir ClearParent + OnUser1 !self,Kill por ClearParent seguro em todos os filhos + RemoveEntity
+# (impede CBaseEntity::InputKill() de expulsar jogadores parentados ao prop_dynamic do emote)
+$oldKillBlock = @'
+    char szEmoteEntName[50];
+    GetEntPropString(iEmoteEnt, Prop_Data, "m_iName", szEmoteEntName, sizeof(szEmoteEntName));
+    SetVariantString(szEmoteEntName);
+    AcceptEntityInput(iClient, "ClearParent", iEmoteEnt, iEmoteEnt, 0);
+    DispatchKeyValue(iEmoteEnt, "OnUser1", "!self,Kill,,1.0,-1");
+    AcceptEntityInput(iEmoteEnt, "FireUser1");
+'@ -replace "`r`n", "`n"
+
+$newKillBlock = @'
+    if (iClient > 0 && iClient <= MaxClients && IsClientInGame(iClient))
+    {
+        AcceptEntityInput(iClient, "ClearParent");
+        SetEntProp(iClient, Prop_Send, "m_fEffects", 0);
+    }
+    for (int iChild = 1; iChild <= MaxClients; iChild++)
+    {
+        if (IsClientInGame(iChild) && GetEntPropEnt(iChild, Prop_Data, "m_hMoveParent") == iEmoteEnt)
+        {
+            AcceptEntityInput(iChild, "ClearParent");
+            SetEntProp(iChild, Prop_Send, "m_fEffects", 0);
+        }
+    }
+    RemoveEntity(iEmoteEnt);
+'@ -replace "`r`n", "`n"
+
+if ($emotesTxt.Contains($oldKillBlock)) {
+    $emotesTxt = $emotesTxt.Replace($oldKillBlock, $newKillBlock)
+} elseif (-not $emotesTxt.Contains("RemoveEntity(iEmoteEnt);")) {
+    throw "Bloco ClearParent/Kill esperado em emotes.sp nao encontrado para patch."
+}
+
 [System.IO.File]::WriteAllText($emotesSp, $emotesTxt, $utf8NoBom)
-Write-Host "[PATCH] emotes.sp: aplicado _F em szAnim2 (Zoey/Rochelle) e g_fEmoteStartTime." -ForegroundColor Cyan
+Write-Host "[PATCH] emotes.sp: aplicado _F em szAnim2, g_fEmoteStartTime e RemoveEntity seguro (anti-InputKill)." -ForegroundColor Cyan
 
 # 2c. fortnite_emotes_extended.sp
 $mainTxt = ([System.IO.File]::ReadAllText($mainSp, $utf8NoBom)) -replace "`r`n", "`n"
@@ -310,6 +345,14 @@ $oldLastPos = "`tg_fLastPosition[MAXPLAYERS + 1][3];"
 $newLastPos = "`tg_fLastPosition[MAXPLAYERS + 1][3],`n`tg_fEmoteStartTime[MAXPLAYERS + 1];"
 if ($mainTxt.Contains($oldLastPos) -and -not $mainTxt.Contains("g_fEmoteStartTime")) {
     $mainTxt = $mainTxt.Replace($oldLastPos, $newLastPos)
+}
+
+$oldHooks = "`tHookEvent(`"player_death`", Event_PlayerDeath, EventHookMode_Pre);`n`tHookEvent(`"player_hurt`", Event_PlayerHurt, EventHookMode_Pre);`n`tHookEvent(`"round_start`", Event_Start);`n`tHookEvent(`"player_team`", Event_PlayerTeam);"
+$newHooks = "`tHookEvent(`"player_death`", Event_PlayerDeath, EventHookMode_Pre);`n`tHookEvent(`"player_hurt`", Event_PlayerHurt, EventHookMode_Pre);`n`tHookEvent(`"round_start`", Event_Start);`n`tHookEvent(`"round_end`", Event_RoundEndCleanup);`n`tHookEvent(`"map_transition`", Event_RoundEndCleanup);`n`tHookEvent(`"player_team`", Event_PlayerTeam);`n`tHookEvent(`"player_afk`", Event_PAfkQ);`n`tHookEvent(`"player_bot_replace`", Event_PAfk);`n`tHookEvent(`"bot_player_replace`", Event_PAfk);`n`tHookEvent(`"player_incapacitated`", Event_PAfkQ);"
+if ($mainTxt.Contains($oldHooks)) {
+    $mainTxt = $mainTxt.Replace($oldHooks, $newHooks)
+} elseif (-not $mainTxt.Contains("Event_RoundEndCleanup")) {
+    throw "Bloco HookEvent nao encontrado em fortnite_emotes_extended.sp."
 }
 
 $oldRegs = "`tRegConsoleCmd(`"sm_emote`", Command_Emote);`n`tRegConsoleCmd(`"sm_emotecode`", Command_EmoteCode);`n`tRegConsoleCmd(`"sm_dance`", Command_Dance);`n`tRegConsoleCmd(`"sm_dancecode`", Command_DanceCode);"
@@ -362,7 +405,7 @@ if ($mainTxt.Contains($oldRunCmd)) {
 }
 
 if (-not $mainTxt.Contains("Action Command_StopEmote(")) {
-    $mainTxt += "`npublic Action Command_StopEmote(int iClient, int iArgs)`n{`n`tif (bIsValidClient(iClient) && g_iEmoteEnt[iClient])`n`t`tvStopEmote(iClient);`n`treturn Plugin_Handled;`n}`n"
+    $mainTxt += "`npublic Action Command_StopEmote(int iClient, int iArgs)`n{`n`tif (bIsValidClient(iClient) && g_iEmoteEnt[iClient])`n`t`tvStopEmote(iClient);`n`treturn Plugin_Handled;`n}`n`npublic void Event_RoundEndCleanup(Event hEvent, const char[] sName, bool bDontBroadcast)`n{`n`tvStopDancer();`n}`n"
 }
 
 [System.IO.File]::WriteAllText($mainSp, $mainTxt, $utf8NoBom)

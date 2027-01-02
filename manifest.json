@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.4.0",
+  "version": "1.4.2",
   "target_max_players": 8,
   "components": [
     {
@@ -108,6 +108,36 @@
       "archive_type": "sp",
       "extract_mode": "compile_sp_to_sourcemod_plugins",
       "output_name": "survivor_afk_fix.smx"
+    },
+    {
+      "name": "inputkill_block_inc",
+      "version": "1.3",
+      "description": "Include gamedata_wrapper.inc (blueblur, commit pinado) para compilacao do InputKill Block",
+      "url": "https://raw.githubusercontent.com/blueblur0730/modified-plugins/5490278a4e4787bbb42a264c64047c6fa7e3f75f/include/gamedata_wrapper.inc",
+      "sha256": "1CAE1506E4A73633C40F7593113D4766937F9C8EC6C0EC9F21A9EFA51FED9946",
+      "archive_type": "inc",
+      "extract_mode": "copy_file_to_sourcemod_include",
+      "output_name": "gamedata_wrapper.inc"
+    },
+    {
+      "name": "inputkill_block_gamedata",
+      "version": "1.3",
+      "description": "Gamedata Windows/Linux do [L4D2] InputKill Block (bloqueia kick CBaseEntity::InputKill em jogadores)",
+      "url": "https://raw.githubusercontent.com/blueblur0730/modified-plugins/5490278a4e4787bbb42a264c64047c6fa7e3f75f/source/l4d2_inputkill_block/gamedata/l4d2_inputkill_block.txt",
+      "sha256": "C80B1D63A88BF3B7871804811E8A3D996AE19E26C50140A9B18DD6673BDB7EE2",
+      "archive_type": "txt",
+      "extract_mode": "copy_file_to_sourcemod_gamedata",
+      "output_name": "l4d2_inputkill_block.txt"
+    },
+    {
+      "name": "inputkill_block",
+      "version": "1.3",
+      "description": "[L4D2] InputKill Block (blueblur) - impede desconexao 'Kicked by Console : CBaseEntity::InputKill()' via DHooks",
+      "url": "https://raw.githubusercontent.com/blueblur0730/modified-plugins/5490278a4e4787bbb42a264c64047c6fa7e3f75f/source/l4d2_inputkill_block/scripting/l4d2_inputkill_block.sp",
+      "sha256": "4CB3FED19D7AD43D9F9AD0B5B5714850EBA275F44E9E2E48C625F73DE5BF32D4",
+      "archive_type": "sp",
+      "extract_mode": "compile_sp_to_sourcemod_plugins",
+      "output_name": "l4d2_inputkill_block.smx"
     },
     {
       "name": "fortnite_emotes_extended",
