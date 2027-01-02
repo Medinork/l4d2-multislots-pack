@@ -331,6 +331,23 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $hostFunSmx)) {
 }
 Write-Host "   [OK] l4d2_host_admin_fun.smx compilado com sucesso!" -ForegroundColor Green
 
+foreach ($customPlg in @(
+    @{ Sp = "plugins_src\l4d2_coop_mvp.sp"; Smx = "l4d2_coop_mvp.smx"; Desc = "Boss HP HUD + Placar MVP (/mvp)" },
+    @{ Sp = "plugins_src\l4d2_incap_crawl.sp"; Smx = "l4d2_incap_crawl.smx"; Desc = "Rastejar Caido + Transferencia de Itens (/passar)" }
+)) {
+    $srcPath = Join-Path $RootDir $customPlg.Sp
+    $outPath = Join-Path $smPluginsDir $customPlg.Smx
+    if (-not (Test-Path $srcPath)) {
+        throw "Codigo-fonte nao encontrado: $srcPath"
+    }
+    Write-Host "-> Compilando $($customPlg.Sp) ($($customPlg.Desc))..." -ForegroundColor Cyan
+    $cOut = & $spcomp $srcPath "-i$includeDir" "-o$outPath" 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $outPath)) {
+        throw "Falha ao compilar $($customPlg.Sp):`n$($cOut -join "`n")"
+    }
+    Write-Host "   [OK] $($customPlg.Smx) compilado com sucesso!" -ForegroundColor Green
+}
+
 # Corrigir ABI Windows (__thiscall RET 4) no gamedata do l4d2_inputkill_block:
 # CBaseEntity::InputKill(inputdata_t &) recebe referencia (ponteiro 4 bytes = objectptr), nao struct por valor (20 bytes).
 $ikGamedata = Join-Path $StagingDir "addons\sourcemod\gamedata\l4d2_inputkill_block.txt"
@@ -366,6 +383,8 @@ Copy-Item (Join-Path $RootDir "configs\l4dscs.cfg") -Destination (Join-Path $smC
 Copy-Item (Join-Path $RootDir "configs\fortnite_emotes_extended.cfg") -Destination (Join-Path $smCfgTarget "fortnite_emotes_extended.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4d2_chat_teleport.cfg") -Destination (Join-Path $smCfgTarget "l4d2_chat_teleport.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\l4d2_host_admin_fun.cfg") -Destination (Join-Path $smCfgTarget "l4d2_host_admin_fun.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4d2_coop_mvp.cfg") -Destination (Join-Path $smCfgTarget "l4d2_coop_mvp.cfg") -Force
+Copy-Item (Join-Path $RootDir "configs\l4d2_incap_crawl.cfg") -Destination (Join-Path $smCfgTarget "l4d2_incap_crawl.cfg") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes.phrases.txt") -Force
 Copy-Item (Join-Path $RootDir "configs\translations\fnemotes_original.phrases.txt") -Destination (Join-Path $smTransTarget "fnemotes_original.phrases.txt") -Force
 
@@ -388,6 +407,11 @@ $requiredFiles = @(
     "addons\sourcemod\gamedata\l4d2_vocalizebasedmodel.txt",
     "addons\sourcemod\plugins\l4d2_trigger_flow_fix.smx",
     "addons\sourcemod\plugins\l4dafkfix_deadbot.smx",
+    "addons\sourcemod\gamedata\l4d_both_fixUpgradePack.txt",
+    "addons\sourcemod\plugins\l4d_both_fixUpgradePack.smx",
+    "addons\sourcemod\gamedata\l4d2_rescue_vehicle_multi.txt",
+    "addons\sourcemod\plugins\l4d2_rescue_vehicle_multi.smx",
+    "addons\sourcemod\plugins\hp_tank_show.smx",
     "addons\sourcemod\plugins\l4d2_unique_survivors.smx",
     "addons\sourcemod\plugins\survivor_chat_select.smx",
     "addons\sourcemod\gamedata\survivor_afk_fix.txt",
@@ -396,6 +420,8 @@ $requiredFiles = @(
     "addons\sourcemod\plugins\l4d2_inputkill_block.smx",
     "addons\sourcemod\plugins\l4d2_chat_teleport.smx",
     "addons\sourcemod\plugins\l4d2_host_admin_fun.smx",
+    "addons\sourcemod\plugins\l4d2_coop_mvp.smx",
+    "addons\sourcemod\plugins\l4d2_incap_crawl.smx",
     "addons\sourcemod\plugins\fortnite_emotes_extended.smx",
     "addons\sourcemod\data\fnemotes\fnemotes_original.cfg",
     "addons\sourcemod\translations\fnemotes.phrases.txt",
@@ -413,7 +439,9 @@ $requiredFiles = @(
     "cfg\sourcemod\l4dscs.cfg",
     "cfg\sourcemod\fortnite_emotes_extended.cfg",
     "cfg\sourcemod\l4d2_chat_teleport.cfg",
-    "cfg\sourcemod\l4d2_host_admin_fun.cfg"
+    "cfg\sourcemod\l4d2_host_admin_fun.cfg",
+    "cfg\sourcemod\l4d2_coop_mvp.cfg",
+    "cfg\sourcemod\l4d2_incap_crawl.cfg"
 )
 
 foreach ($rel in $requiredFiles) {

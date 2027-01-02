@@ -17,13 +17,15 @@ Pacote automatizado para hospedar partidas cooperativas de **Left 4 Dead 2** com
 | **SourceMod** | `1.12.0-git7265` (Windows) | Framework de plugins (inclui `DHooks` nativo) |
 | **L4DToolZ (`lakwsh`)** | `2.5.1` | Destrava limite de jogadores humanos (`sv_maxplayers 8` / `sv_force_unreserved 1`) |
 | **Left 4 DHooks Direct** | `1.175` (commit pinado) | Hooks oficiais exigidos pelo MultiSlots |
-| **MultiSlots + CreateSurvivorBot + Vocalize/Trigger Fix** | `2026_12_29_1749` (SM 1.12) | Gera bots extras (5o–8o jogador), kits medicos extras, `!join`, vozes reais por modelo L4D1/L4D2 e correcao de gatilhos de mapa |
+| **MultiSlots + Fixes 5-8p + Tank HP Sprite** | `2026_12_29_1749` (SM 1.12) | Bots extras (5-8p), kits extras, `!join`, vozes L4D1/L4D2, caixas de municao especial para 8p (`l4d_both_fixUpgradePack`), veiculo de resgate 5-8p (`l4d2_rescue_vehicle_multi`) e sprite de barra de vida no Tank (`hp_tank_show`, sem alterar o HP) |
 | **Unique Survivors (`forgotten893`)** | `1.1.0` (plugin `1.4.0`) | Distribui automaticamente os 8 personagens unicos (**L4D1 + L4D2**: Nick, Rochelle, Coach, Ellis, Bill, Zoey, Louis, Francis) sem skins duplicadas |
 | **Survivor Chat Select (`!csm`)** | `1.6.1.1` (compilado via SM 1.12) | Menu no chat dentro da partida (`!csm`, `!bill`, `!zoey`, `!nick`, etc.) para qualquer jogador escolher entre os 8 sobreviventes |
 | **Survivor AFK Fix + DeadBot Fix** | `1.0.4` (Lux) + `fbef0102` | Corrige o bug de ficar preso em espectador ao ficar ausente (AFK/Idle) em partidas de 5–8 jogadores |
 | **InputKill Block (`blueblur`)** | `1.3` (DHooks SM 1.12) | Impede que gatilhos de mapa, transicoes ou entidades parentadas expulsem jogadores com `Kicked by Console : CBaseEntity::InputKill()` |
 | **Chat Teleport & Unstuck** | `1.0.0` (compilado via SM 1.12) | Comandos de chat (`/tp`, `/tphere`, `/tpall`, `/stuck` / `/desbugar`) para resgatar jogadores que nascem bugados fora do mapa |
-| **Host Auto-Admin & Fun Commands** | `1.0.0` (compilado via SM 1.12) | Concede Admin Root automatico para quem abrir o servidor local (`!admin` + `!slap`/`!freeze`/`!drug`/`!noclip`) e adiciona menu `/fun` (`/god`, `/heal`, `/revive`, `/infammo`, `/give`, `/spawn`, `/limpar`, `/danceall`, `/speed`, `/grav`, `/color`, `/daradmin`) |
+| **Host Auto-Admin & Fun Commands** | `1.0.0` (compilado via SM 1.12) | Admin Root automatico para o Host (`!admin`) + menu `/fun` (`/god`, `/heal`, `/revive`, `/infammo`, `/give`, `/spawn`, `/limpar`, `/danceall`, `/caos`, `/speed`, `/grav`, `/color`, `/daradmin`) |
+| **Boss HP HUD & Co-op MVP** | `1.0.0` (compilado via SM 1.12) | Barra de vida HUD de Tank/Witch (sem alterar HP original) + placar MVP no fim do capitulo (`/mvp`: Especiais, Zumbis, Dano em Tank, Revives e Fogo Amigo) |
+| **Incapped Crawl & Gear Transfer** | `1.0.0` (compilado via SM 1.12) | Permite rastejar incapacitado (`WASD`) e passar itens (Kit/Desfib/Granadas/Pilulas) mirando no colega e apertando `R` ou `/passar` |
 | **Fortnite Emotes Extended + Roda Radial** | `1.7.0` (AoC-Gamers + patch SM 1.12) | 36 emotes, 48 dancinhas estilo Fortnite, 60 musicas, suporte masculino/feminino (`_F` para Zoey e Rochelle), comando `/emote` e 3 Rodas Radiais (`V`, `B`, `N`) |
 | **SharpZipLib (NuGet, apenas no setup)** | `1.4.2` | Usado temporariamente durante a instalacao para descomprimir os audios `.mp3.bz2` e validar CRC32 do VPK em PowerShell nativo (zero Python) |
 
@@ -70,15 +72,18 @@ De duplo clique em **`Jogar_L4D2_Multislots.bat`**.
 - **Admin Automatico do Host & Comandos Divertidos (`/admin` e `/fun`):**
   - Quem abrir a sala recebe **Admin Root (`z`) automaticamente** (sem configurar SteamID).
   - **`/admin`** ou **`!admin`**: menu oficial do SourceMod (Kick, Slay, Slap, Freeze, Drug/Bebado, Burn, Beacon, Timebomb, Noclip, Mudar Mapa, Votacoes, Forcar Emote em jogador).
-  - **`/fun`** ou **`!zoeira`**: menu rapido em PT-BR com **`/god`** (invencivel), **`/heal`** (curar 100%), **`/revive`** (reviver/ressuscitar), **`/infammo`** (municao infinita), **`/give`** (M60, Motosserra, Lanca-Granadas, Katana, Gnomo...), **`/spawn`** (Tank, Witch, Horda, Especiais), **`/limpar`** (mata todos os zumbis), **`/danceall`** (Flashmob com todos dancando Fortnite sincronizados!), **`/speed`**, **`/grav`**, **`/color`** (cores e invisibilidade) e **`/daradmin <nome>`** (admin temporario para um amigo).
+  - **`/fun`** ou **`!zoeira`**: menu rapido em PT-BR com **`/god`** (invencivel), **`/heal`** (curar 100%), **`/revive`** (reviver/ressuscitar), **`/infammo`** (municao infinita), **`/give`** (M60, Motosserra, Lanca-Granadas, Katana, Gnomo...), **`/spawn`** (Tank, Witch, Horda, Especiais), **`/limpar`** (mata todos os zumbis), **`/danceall`** (Flashmob com todos dancando Fortnite sincronizados!), **`/caos`** (presets 1-clique: So Melee, Motosserras, 3 Tanks, Lua+Flash), **`/speed`**, **`/grav`**, **`/color`** e **`/daradmin <nome>`**.
+- **HUD de Vida de Boss, Placar MVP, Rastejar Caido e Transferencia de Itens:**
+  - **Barra de Vida (Tank/Witch):** sprite verde->vermelho sobre o Tank + barra HUD na tela ao acertar Tank ou Witch (sem alterar a vida original do jogo).
+  - **Placar MVP (`/mvp`):** exibido automaticamente ao concluir cada capitulo (mais Especiais, Zumbis, Dano em Tank, Revives e Trofeu Fogo Amigo).
+  - **Rastejar Caido:** segure **`WASD`** quando incapacitado para se arrastar ate cobertura.
+  - **Passar Itens:** mire em um colega proximo segurando Kit Medico, Desfibrilador, Molotov, Pipe Bomb, Bile, Pilulas ou Adrenalina e aperte **`R`** (ou digite **`/passar`**).
+- **Atualizar o Pack em 1 clique:** sempre que sair versao nova no GitHub, basta dar duplo clique em **`Atualizar_Pack.bat`** (baixa as novidades, preserva `l4d2_path.txt` e recompila automaticamente).
 
 ### 5. Para os amigos verem os Emotes e usarem a Roda Radial
-Como servidores locais do L4D2 nao enviam modelos e musicas customizados automaticamente pela rede, o instalador gera automaticamente a pasta **`addons_amigos/`** com:
-- **`Instalar_Emotes_Amigo.bat`** + `Instalar_Emotes_Amigo.ps1` (instalador 1-clique que acha o L4D2 do amigo, instala o VPK e ativa as teclas `V`, `B` e `N` automaticamente)
-- `l4d2_fortnite_emotes_wheel.vpk` (modelo, 60 musicas e as 3 rodas radiais em um unico arquivo seguro para VAC)
-- `emotes_wheel.cfg` e `LEIA_AMIGOS.txt`
-
-Basta compactar a pasta **`addons_amigos/`** em `.zip` e enviar para seus amigos — eles so extraem e dao duplo clique em **`Instalar_Emotes_Amigo.bat`**.
+Como servidores locais do L4D2 nao enviam modelos e musicas customizados automaticamente pela rede, existem duas formas simples (100% seguras para VAC):
+- **Download direto pelo GitHub Releases (1 clique):** baixe `addons_amigos.zip` na pagina de [Releases](https://github.com/Medinork/l4d2-multislots-pack/releases/latest), extraia e de duplo clique em **`Instalar_Emotes_Amigo.bat`**.
+- **Ou pela pasta local `addons_amigos/`** gerada pelo instalador do Host (`Instalar_Emotes_Amigo.bat` + `l4d2_fortnite_emotes_wheel.vpk` + `emotes_wheel.cfg`).
 
 ---
 

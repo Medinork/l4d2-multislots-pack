@@ -1,0 +1,43 @@
+name: Verify Manifest Integrity (SHA-256)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'manifest.json'
+      - 'setup_l4d2_multislots.ps1'
+      - 'plugins_src/**'
+      - 'tools/**'
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Roda todo domingo as 06:00 UTC para detectar links externos rotacionados antes de quebrar para os amigos
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+
+jobs:
+  verify-manifest:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run full setup (-SkipL4D2Check) to verify all URLs, SHA-256 hashes, VPK and SourcePawn compilation
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup_l4d2_multislots.ps1 -SkipL4D2Check
+
+      - name: Verify addons_amigos package artifacts exist
+        shell: pwsh
+        run: |
+          $required = @(
+            "addons_amigos\l4d2_fortnite_emotes_wheel.vpk",
+            "addons_amigos\Instalar_Emotes_Amigo.bat",
+            "addons_amigos\Instalar_Emotes_Amigo.ps1",
+            "addons_amigos\emotes_wheel.cfg",
+            "addons_amigos\LEIA_AMIGOS.txt"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) { throw "Artefato ausente em addons_amigos: $f" }
+          }
+          Write-Host "Todos os artefatos de staging e addons_amigos validados com sucesso!"

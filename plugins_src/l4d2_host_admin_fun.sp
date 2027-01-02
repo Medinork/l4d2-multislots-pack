@@ -63,6 +63,7 @@ public void OnPluginStart()
 	RegAdminCmd("sm_fun", Command_FunMenu, ADMFLAG_GENERIC, "Abre o menu de comandos divertidos do Host");
 	RegAdminCmd("sm_zoeira", Command_FunMenu, ADMFLAG_GENERIC, "Abre o menu de comandos divertidos do Host");
 	RegAdminCmd("sm_hostmenu", Command_FunMenu, ADMFLAG_GENERIC, "Abre o menu de comandos divertidos do Host");
+	RegAdminCmd("sm_caos", Command_ChaosMenu, ADMFLAG_CHEATS, "Abre o menu de presets Modo Caos (So Melee, Chuva de Tanks, Lua+Flash)");
 
 	// Sobrevivencia & Poderes
 	RegAdminCmd("sm_god", Command_God, ADMFLAG_SLAY, "Liga/desliga Modo Deus (invencivel). Uso: /god [alvo/@all]");
@@ -182,6 +183,7 @@ void vShowFunMainMenu(int iClient)
 	hMenu.AddItem("revive_all","Reviver / Ressuscitar TODOS");
 	hMenu.AddItem("infammo",   (g_cvInfiniteAmmo != null && g_cvInfiniteAmmo.BoolValue) ? "Municao Infinita: [LIGADA]" : "Municao Infinita: [DESLIGADA]");
 	hMenu.AddItem("danceall",  "Flashmob: TODOS Dancando Fortnite!");
+	hMenu.AddItem("chaos_menu","Modo Caos (Presets 1-Clique)");
 	hMenu.AddItem("spawn_menu","Spawnar Infectados (Tank/Witch/Horda...)");
 	hMenu.AddItem("give_menu", "Dar Armas e Itens (M60/Motosserra...)");
 	hMenu.AddItem("killz",     "Limpar Todos os Zumbis do Mapa");
@@ -239,6 +241,8 @@ int MenuHandler_FunMain(Menu hMenu, MenuAction eAction, int iClient, int iItem)
 			vRunDanceAll(iClient, 0);
 			vShowFunMainMenu(iClient);
 		}
+		else if (StrEqual(szKey, "chaos_menu"))
+			vShowChaosMenu(iClient);
 		else if (StrEqual(szKey, "spawn_menu"))
 			vShowSpawnMenu(iClient);
 		else if (StrEqual(szKey, "give_menu"))
@@ -262,6 +266,99 @@ int MenuHandler_FunMain(Menu hMenu, MenuAction eAction, int iClient, int iItem)
 		else if (StrEqual(szKey, "sm_admin"))
 			FakeClientCommand(iClient, "sm_admin");
 	}
+	else if (eAction == MenuAction_End)
+		delete hMenu;
+	return 0;
+}
+
+public Action Command_ChaosMenu(int iClient, int iArgs)
+{
+	if (!bIsValidHuman(iClient))
+		return Plugin_Handled;
+	vShowChaosMenu(iClient);
+	return Plugin_Handled;
+}
+
+void vShowChaosMenu(int iClient)
+{
+	Menu hMenu = new Menu(MenuHandler_Chaos);
+	hMenu.SetTitle("=== Modo Caos (Presets 1-Clique) ===");
+	hMenu.AddItem("melee",      "So Melee (Katana para TODOS)");
+	hMenu.AddItem("chainsaw",   "Massacre da Motosserra (TODOS)");
+	hMenu.AddItem("tanks3",     "Chuva de Tanks (3 Tanks!)");
+	hMenu.AddItem("moonflash",  "Lua + Flash (Grav 0.35 + Vel 2.0x + InfAmmo)");
+	hMenu.AddItem("reset_all",  "Resetar Tudo ao Normal");
+	hMenu.ExitBackButton = true;
+	hMenu.Display(iClient, MENU_TIME_FOREVER);
+}
+
+int MenuHandler_Chaos(Menu hMenu, MenuAction eAction, int iClient, int iItem)
+{
+	if (eAction == MenuAction_Select)
+	{
+		char szKey[32];
+		hMenu.GetItem(iItem, szKey, sizeof(szKey));
+
+		if (StrEqual(szKey, "melee"))
+		{
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				if (!bIsAliveSurvivor(i)) continue;
+				int iPri = GetPlayerWeaponSlot(i, 0);
+				if (iPri != -1) { RemovePlayerItem(i, iPri); RemoveEntity(iPri); }
+				vGiveItem(i, "katana");
+			}
+			PrintToChatAll("\x04[CAOS]\x03 %N\x01 ativou \x04MODO SO MELEE (Katanas)\x01 para todos!", iClient);
+		}
+		else if (StrEqual(szKey, "chainsaw"))
+		{
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				if (!bIsAliveSurvivor(i)) continue;
+				vGiveItem(i, "chainsaw");
+			}
+			PrintToChatAll("\x04[CAOS]\x03 %N\x01 entregou \x04MOTOSSERRAS\x01 para todo o esquadrao!", iClient);
+		}
+		else if (StrEqual(szKey, "tanks3"))
+		{
+			for (int t = 0; t < 3; t++)
+				vRunCheatCommand(iClient, "z_spawn_old", "tank auto");
+			PrintToChatAll("\x04[CAOS]\x03 %N\x01 ativou \x04CHUVA DE TANKS (3x)\x01! Boa sorte!", iClient);
+		}
+		else if (StrEqual(szKey, "moonflash"))
+		{
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				if (!bIsAliveSurvivor(i)) continue;
+				SetEntityGravity(i, 0.35);
+				SetEntPropFloat(i, Prop_Send, "m_flLaggedMovementValue", 2.0);
+			}
+			if (g_cvInfiniteAmmo == null) g_cvInfiniteAmmo = FindConVar("sv_infinite_ammo");
+			if (g_cvInfiniteAmmo != null) g_cvInfiniteAmmo.SetBool(true);
+			PrintToChatAll("\x04[CAOS]\x03 %N\x01 ativou \x04LUA + FLASH + MUNICAO INFINITA\x01!", iClient);
+		}
+		else if (StrEqual(szKey, "reset_all"))
+		{
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				if (!IsClientInGame(i)) continue;
+				vSetGod(i, false);
+				if (bIsAliveSurvivor(i))
+				{
+					SetEntityGravity(i, 1.0);
+					SetEntPropFloat(i, Prop_Send, "m_flLaggedMovementValue", 1.0);
+					vApplyColor(i, "normal");
+				}
+			}
+			if (g_cvInfiniteAmmo == null) g_cvInfiniteAmmo = FindConVar("sv_infinite_ammo");
+			if (g_cvInfiniteAmmo != null) g_cvInfiniteAmmo.SetBool(false);
+			PrintToChatAll("\x04[CAOS]\x03 %N\x01 resetou velocidade, gravidade, cores, godmode e municao ao \x04NORMAL\x01.", iClient);
+		}
+
+		vShowChaosMenu(iClient);
+	}
+	else if (eAction == MenuAction_Cancel && iItem == MenuCancel_ExitBack)
+		vShowFunMainMenu(iClient);
 	else if (eAction == MenuAction_End)
 		delete hMenu;
 	return 0;

@@ -1,6 +1,6 @@
 {
   "project": "l4d2-multislots-pack",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "target_max_players": 8,
   "components": [
     {
@@ -51,7 +51,7 @@
     {
       "name": "multislots",
       "version": "2026_12_29_1749",
-      "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix + AFK DeadBot Fix (HarryPotter / fbef0102) para SM 1.12",
+      "description": "MultiSlots + CreateSurvivorBot + VocalizeBasedModel + TriggerFlowFix + AFK DeadBot Fix + UpgradePack 5-8p + RescueVehicle 5-8p + Tank HP Sprite (HarryPotter / fbef0102) para SM 1.12",
       "url": "https://github.com/fbef0102/L4D1_2-Plugins/releases/download/2026_12_29_1749/Harry-L4D1_2-Plugins-1.12.zip",
       "sha256": "456662989A51E5774BB620A138059A98FDD2B7008C7BD32CE6C723030DFF90C7",
       "archive_type": "zip",
@@ -64,7 +64,12 @@
         "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/gamedata",
         "Harry-L4D1_2-Plugins-1.12/l4d2_vocalizebasedmodel/plugins",
         "Harry-L4D1_2-Plugins-1.12/l4d2_trigger_flow_fix/plugins",
-        "Harry-L4D1_2-Plugins-1.12/l4dafkfix_deadbot/plugins"
+        "Harry-L4D1_2-Plugins-1.12/l4dafkfix_deadbot/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4d_both_fixUpgradePack/gamedata",
+        "Harry-L4D1_2-Plugins-1.12/l4d_both_fixUpgradePack/plugins",
+        "Harry-L4D1_2-Plugins-1.12/l4d2_rescue_vehicle_multi/gamedata",
+        "Harry-L4D1_2-Plugins-1.12/l4d2_rescue_vehicle_multi/plugins",
+        "Harry-L4D1_2-Plugins-1.12/hp_tank_show/plugins"
       ]
     },
     {
